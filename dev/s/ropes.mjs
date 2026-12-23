@@ -1,0 +1,23 @@
+// the rules round the last rope, without pictures: when it is a leap and when it is not, and where you wake up
+export default async a => { console.log(await a.ev(`(()=>{ const g=__g,h=g.sim.hero,st=g.story,R=st.rope,L=[]; g.hideHero=false; for(let i=1;i<6;i++) g.sim.done.add('m'+i); g.sim.check=g.sim.byId.c20; g.env.a=g.env.b=5; st.boot(); g.sim.sing=true; g.setAwake(true); g.sim.toStart(); run(.5);
+ const say=(n,ok,x)=>L.push((ok?'ok   ':'FAIL ')+n+'  '+x), at=(x,y,z,yaw=0)=>{ h.put(x,y,z,yaw); g.auto=null; run(.35); }, pos=()=>h.pos.toArray().map(q=>+q.toFixed(1)).join(), st_=()=>R.state+' check='+g.sim.check.id+' seq='+(st.seq?st.si:-1)+' '+pos();
+ const leap=(dx,dz,secs=1.2,until)=>{ let j=0; g.auto=()=>({x:dx,z:dz,jump:h.state==='ground'&&!j&&(until?until():true)&&(j=1),held:true}); run(secs,()=>R.state==='fall'); g.auto=null; };
+ at(6.3,183.7,.3); say('checkpoint on the crown', g.sim.check.id==='top', st_());
+ at(0,184.5,-.05); leap(0,-.3,1.0); run(4); say('jump without the rope wakes up on the crown', !st.seq&&g.sim.deaths===1&&g.sim.check.id==='top'&&h.pos.y>183&&h.state==='ground', st_()+' deaths '+g.sim.deaths);
+ at(4.9,183.7,2.6); run(.2); say('scene starts', st.seq&&st.si===0, st_()); let t=run(12,()=>!st.seq); say('scene ends with the rope in hand', R.state==='held'&&t>3&&!h.lock, 'after '+t.toFixed(1)+' s '+st_()); run(3); say('waits for the player', R.state==='held'&&!st.seq, st_());
+ at(.2,184.5,4); leap(0,-1,.62); run(.9); say('hop along the beam is not the leap', R.state==='held'&&!st.seq, st_());
+ at(3.2,183.7,2.9); { let j=0; g.auto=()=>({x:-.95,z:.2,jump:h.state==='ground'&&!j&&(j=1),held:true}); run(.62); g.auto=null; run(.6);} say('hop from the rim to the beam is not the leap', R.state==='held'&&!st.seq, st_());
+ at(5,183.7,-1); { let j=0; g.auto=()=>({x:0,z:-1,jump:h.state==='ground'&&!j&&(j=1),held:true}); run(.7); g.auto=null; run(.7);} say('hop on the crown', R.state==='held'&&!st.seq, st_());
+ at(6.9,183.8,0); g.auto=()=>({x:1,z:0}); run(1.6); g.auto=null; run(3); say('off the outer edge: rope let go, back on the crown', R.state==='idle'&&h.pos.y>183&&h.state==='ground', st_());
+ at(4.0,183.7,2.7); run(.6); say('second time it is simply picked up', R.state==='held'&&!st.seq, st_());
+ const S=g.sim.of('stair').sort((a,c)=>a.i-c.i); { const p=S[S.length-6].pos; at(p.x,p.y+.1,p.z); run(.5); } say('far down the stairs: rope let go', R.state==='idle', st_());
+ const again=(n,f)=>{ g.sim.noKill=false; h.lock=false; st.seq=null; g.cine=null; g.cineLock=false; st.ride=null; st.onRide=null; R.reset(); R.coil.m.visible=true; at(4.0,183.7,2.7); run(.6); f(); const ok=R.state==='fall'; let bad=''; const y0=h.pos.y; let mx=0; run(2.2,()=>{ const d=Math.hypot(h.pos.x,h.pos.z); if(h.pos.y>181&&h.pos.y<184) mx=Math.max(mx,d); }); say(n, ok&&mx<3, 'started '+ok+' widest in the opening '+mx.toFixed(2)+' '+st_()); };
+ again('running leap off the end of the beam',()=>{ at(0,184.5,4.5); leap(0,-1,2.4,()=>h.pos.z<.2); });
+ again('standing hop off the end',()=>{ at(0,184.5,0); leap(0,-.4,1.5); });
+ again('stepping off the end',()=>{ at(0,184.5,.3); g.auto=()=>({x:0,z:-.6}); run(2,()=>R.state==='fall'); g.auto=null; });
+ again('leap off the side of the beam',()=>{ at(0,184.5,1); leap(-1,0,1.5); });
+ again('leap from the far rim',()=>{ at(-4.6,183.7,-1); leap(1,.1,1.5,()=>h.pos.x>-3.7); });
+ again('leap from the near rim over the ring',()=>{ at(4.6,183.7,.4); leap(-1,0,1.5,()=>h.pos.x<3.6); });
+ again('stepping off the rim',()=>{ at(-3.9,183.7,0); g.auto=()=>({x:.7,z:0}); run(2,()=>R.state==='fall'); g.auto=null; });
+ again('dive with the second press',()=>{ at(0,184.5,3); let n=0; g.auto=()=>({x:0,z:-1,jump:h.pos.z<.2&&n++%9===0&&h.state!=='x',held:true}); run(2,()=>R.state==='fall'); g.auto=null; });
+ const sv=g.sim.save(); say('saved', sv.check==='top', JSON.stringify(sv)); return L.join('\\n'); })()`)); };

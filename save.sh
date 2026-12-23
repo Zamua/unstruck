@@ -1,0 +1,3 @@
+#!/bin/sh
+# copies the source to the project folder (no node_modules, no generated pngs)
+cd /home/user/un && mkdir -p /mnt/project-files/unstruck && tar cf - --exclude=./node_modules --exclude=./out --exclude='./assets/tex_*' --exclude=./dist . | tar xf - -C /mnt/project-files/unstruck/ --no-same-owner 2>&1 | grep -v "Cannot change" ; echo saved

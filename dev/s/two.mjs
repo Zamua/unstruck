@@ -1,0 +1,2 @@
+// P="c14,4,yaw;c18,5" : one larger picture for each lantern
+export default async a => { for (const q of (process.env.P || 'c14').split(';')) { const [id, yaw] = q.split(','); await a.ev(([id, yaw]) => { const g = __g, c = g.sim.byId[id]; for (let i = 1; i < c.zone; i++) g.sim.done.add('m' + i); g.setAwake(true); g.story.docks(); g.sim.check = c; g.env.a = g.env.b = c.zone; g.sim.toStart(); g.snapCam(); run(.6); if (yaw) { g.cam.yaw += +yaw; run(1); } sheet(1, 1, innerWidth, innerHeight)(); }, [id, yaw]); await a.sheet('two_' + id); } };

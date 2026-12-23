@@ -1,0 +1,5 @@
+const start = `const g=__g,h=g.sim.hero; run(.3); h.put(-53.6, 6.1, 84, Math.PI/2); g.sim.check=g.sim.byId.c1; g.env.a=g.env.b=1; g.snapCam(); run(.8);`;
+const side = `g.cine={control:true,cam:c=>{const p=h.pos;c.position.set(p.x-.3,p.y+.95,p.z+3.0);c.lookAt(p.x,p.y+.75,p.z);c.fov=36;c.updateProjectionMatrix()}};`;
+export default async a => {
+  await a.ev(`(()=>{${start}${side} const s=sheet(18,6,360,300); let k=0; g.auto=()=>({x:1,z:0,held:false}); run(.55); for(let i=0;i<9;i++){run(.042);s()} let j=1; g.auto=()=>{const q={x:1,z:0,jump:!!j,held:true};j=0;return q}; for(let i=0;i<9;i++){run(.1);s()} })()`); await a.sheet('strip1');
+  await a.ev(`(()=>{const g=__g,h=g.sim.hero; h.put(-55,6.1,78,Math.PI/2); g.hg.reset(); g.auto=()=>({x:0,z:0}); run(1); const s=sheet(18,6,360,300); let j=1; g.auto=()=>{const q={x:.0,z:0,jump:!!j,held:true};j=0;return q}; run(.38); s(); j=1; for(let i=0;i<8;i++){run(.045);s()} run(.1);s(); h.put(-52,30,81,Math.PI/2);g.hg.reset();h.vel.y=-9; for(let i=0;i<4;i++){run(.2);s()} for(let i=0;i<4;i++){run(.09);s()} })()`); await a.sheet('strip2'); };
