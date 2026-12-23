@@ -10,8 +10,9 @@ export class Sim {
     this.toStart();
   }
   emit(e) { this.ev.push(e); if (this.ev.length > 400) this.ev.splice(0, 200); if (e.t === 'land') this.fallen += e.fall; if (e.t === 'ring') this.rung++; if (e.t === 'strike') this.strike(e.id, e.h, e.plunge); if (e.t === 'drum') { const d = this.byId[e.id]; d.hit = 1; d.hv = e.h; } if (e.t === 'land' && e.mover && e.mover.rope) this.panHit(e.mover, e.h); for (const f of this.on) f(e); }
-  toStart() { const c = this.check, q = c ? { pos: c.pos, yaw: c.yaw } : this.spawn; this.hero.put(q.pos.x, q.pos.y + .05, q.pos.z, q.yaw); this.waves.length = 0; }
-  killY() { const c = this.check; return c ? (c.kill ?? c.pos.y - 24) : -8; }
+  toStart() { const c = this.check, q = c ? { pos: c.pos, yaw: c.yaw } : this.spawn; this.hero.put(q.pos.x, q.pos.y + .05, q.pos.z, q.yaw); this.waves.length = 0; this.foot = q.pos.y; }
+  // Below this you have fallen. It goes down with you when you climb down, so nothing you can stand on is ever under it
+  killY() { const c = this.check, y = c ? c.pos.y : 0, line = c ? (c.kill ?? y - 24) : -8; return Math.min(line, line + this.foot - y); }
   // --- sound
   strike(id, h, plunge) { const b = this.byId[id], R = Math.min(b.max ?? 75, reach(h) * (b.k ?? 1)); b.hit = 1; b.hv = h; const ok = b.master && h >= b.need && !this.done.has(id); this.addWave(b.pos.clone().add(new V3(0, .3, 0)), R, b.T ?? lasts(R), id, ++this.chain); this.emit({ t: 'ring', id, h, R, bell: b, plunge }); if (b.master) this.emit({ t: ok ? 'master' : 'masterWeak', id, h, bell: b }); }
   addWave(pos, R, T, id, chain) { let w = this.waves.find(w => w.id === id), r0 = 0; if (w) { r0 = Math.min(w.r, R); this.waves.splice(this.waves.indexOf(w), 1); } if (this.waves.length >= NW) this.waves.shift(); w = { id, pos, R, T, t: r0 / SPEED, r: r0, f: r0, f0: r0, chain, seen: new Set([id]) }; this.waves.push(w); return w; }
@@ -27,7 +28,7 @@ export class Sim {
     this.t += dt; this.play += dt; this.stepWaves(dt); for (const r of this.ropes) if (r.s !== r.goal) { r.s += Math.sign(r.goal - r.s) * Math.min(Math.abs(r.goal - r.s), dt / (r.dur ?? 1.1)); this.ropeAt(r); } for (const s of this.swings) this.swingAt(s, this.t);
     for (const m of this.ph.movers) { m.vel.copy(m.pos).sub(m.prev).divideScalar(dt); m.prev.copy(m.pos); }
     if (this.dead > 0) { this.dead -= dt; if (this.dead <= .45 && !this.back) { this.back = true; this.toStart(); this.emit({ t: 'respawn' }); } if (this.dead <= 0) { this.dead = 0; } if (!this.back) { this.hero.pos.y += this.hero.vel.y * dt; } return; }
-    this.hero.step(dt, I); const p = this.hero.pos;
+    this.hero.step(dt, I); const p = this.hero.pos; if (this.hero.state === 'ground') this.foot = p.y;
     if (!this.hero.lock && !this.noKill && p.y < this.killY()) { this.dead = 1.0; this.back = false; this.deaths++; this.hero.vel.set(0, Math.max(-20, this.hero.vel.y), 0); this.emit({ t: 'fall' }); return; }
     if (this.hero.state === 'ground') for (const c of this.checks) if (c !== this.check && c.pos.distanceTo(p) < 2.3) { const fresh = !this.done.has(c.id); this.check = c; this.done.add(c.id); this.emit({ t: 'check', id: c.id, fresh, c }); }
     for (const h of this.hands) if (!this.got.has(h.id) && Math.abs(h.pos.y - p.y - .8) < 1.5 && Math.hypot(h.pos.x - p.x, h.pos.z - p.z) < 1.1) { this.got.add(h.id); this.emit({ t: 'hand', id: h.id, h }); }

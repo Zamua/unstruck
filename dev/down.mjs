@@ -1,0 +1,6 @@
+import fs from 'fs'; import zlib from 'zlib'; import { Sim } from '/home/user/un/src/sim.js';
+const meta = JSON.parse(fs.readFileSync('src/world.json')), gz = zlib.gunzipSync(fs.readFileSync('public/world.bin.gz')), buf = gz.buffer.slice(gz.byteOffset, gz.byteOffset + gz.byteLength);
+const s = new Sim(meta, buf, { check: 'top', done: ['m1', 'm2', 'm3', 'm4', 'm5'] }), h = s.hero, S = s.of('stair').sort((a, b) => b.i - a.i); let fell = null; s.on.push(e => { if (e.t === 'fall') fell = [h.pos.x, h.pos.y, h.pos.z].map(v => +v.toFixed(2)); });
+const tick = (x, z, j) => s.step(1 / 60, { x, z, jump: j, held: true, plunge: false }); const top = S[0].pos; h.put(top.x, top.y + .1, top.z, 0); for (let i = 0; i < 30; i++) tick(0, 0);
+for (const q of S.slice(1)) { let n = 0, j = 0; for (; n < 400 && !fell; n++) { const dx = q.pos.x - h.pos.x, dz = q.pos.z - h.pos.z, l = Math.hypot(dx, dz), sp = Math.hypot(h.vel.x, h.vel.z), k = l < .15 ? 0 : l < sp * sp / 40 + .1 ? -.2 : 1; if (l < .4 && h.state === 'ground') break; tick(dx / l * k, dz / l * k, !j && h.state === 'ground' && (j = 1)); } if (fell) break; console.log('step', q.i, 'y', q.pos.y.toFixed(1), 'standing at', h.pos.y.toFixed(2), 'after', n); }
+console.log(fell ? 'FELL at ' + fell + ' line ' + s.killY() : 'reached the bottom ' + h.pos.y.toFixed(1)); process.exit(0);
