@@ -20,7 +20,7 @@ export class DuoGame extends Stage {
   gone() { this.sim.leave(); if (this.mg.vis !== false && !this.stood) this.puff(this.sim.mate.pos); this.mg.show(!!this.stood); }
   knows(k) { if (!this.told_.has(k)) { this.told_.add(k); } }
   // --- every frame
-  act(sdt, dt) { this.pair && this.pair.tick(dt); const I = this.I, s = this.sim; if (this.scene) this.scene(dt, I); else if (!this.cine) { if (I.knock && !s.dead) s.knock(); this.ui.skip(I.calling > .35 ? Math.min(1, (I.calling - .35) / .8) : 0); if (I.calling > 1.15) { this.in.calling = 0; this.ui.skip(0); s.recall(); this.fadeIn = 1; } } }
+  act(sdt, dt) { this.pair && this.pair.tick(dt); const I = this.I, s = this.sim; if (this.scene) this.scene(dt, I); else if (!this.cine && I.knock && !s.dead) s.knock(); }
   after(dt) { const s = this.sim, M = this.stood ? this.stood[s.loud ? 'quiet' : 'loud'] : s.mate, q = this.theirs, w = U.uWind.value; if (this.stood ? !M.away : s.mate.here) { if (!this.stood) { const d = s.mate.dead; this.mg.show(!d); if (q.fresh) { this.mg.reset(); q.fresh--; } if (d) q.fresh = 2; } else this.mg.show(!this.hideBoth); this.mg.update(dt, M, { wind: v(w.x * w.z * 3, 0, w.y * w.z * 3), look: this.eyes(M, this.stood ? this.stood[s.role] : s.hero, q, dt), onKnock: () => this.snd.knock(true), ...this.hold(M, s.mate.quiet, q, dt) }); this.theirSteps(M); } else this.mg.show(false);
     if (this.called > 0) this.called -= dt; this.fx.update(dt); this.snd.update(dt); this.mark(dt); }
   theirSteps(M) { const sp = Math.hypot(M.vel.x, M.vel.z); if (M.state === 'ground' && sp > .6) { const f = Math.floor(this.mg.ph * 2); if (f !== this.mf) { this.mf = f; this.snd.step(true, sp / 5.8); } } }

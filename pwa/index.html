@@ -7,10 +7,11 @@
 @font-face{font-family:M;src:url(marcellus.woff2) format("woff2");font-display:block}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;margin:0}
 html,body{background:#0a0d12;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;position:fixed;inset:0;width:100%;font-family:M,Georgia,serif;color:#f3e7cf}
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}body{position:relative;inset:auto}}
 #full{position:absolute;left:0;top:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}
 canvas#c{position:fixed;left:0;top:0;display:block;width:100vw;height:100vh;height:100lvh;touch-action:none;outline:none}
-:root{--t:max(env(safe-area-inset-top),14px);--r:max(env(safe-area-inset-right),18px);--b:max(env(safe-area-inset-bottom),16px);--l:max(env(safe-area-inset-left),18px);--g:#f0b75c}
-.ov{position:fixed;inset:0;pointer-events:none}
+:root{--t:max(env(safe-area-inset-top),14px);--r:max(env(safe-area-inset-right),18px);--x:0px;--b0:max(env(safe-area-inset-bottom),16px);--b:var(--b0);--l:max(env(safe-area-inset-left),18px);--g:#f0b75c}
+.ov{position:fixed;inset:0;bottom:auto;height:calc(100% + var(--x));--b:calc(var(--b0) + var(--x));pointer-events:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
 /* loading */
 #load{z-index:30;background:radial-gradient(120% 90% at 50% 40%,#18212b,#0a0d12 70%);display:flex;align-items:center;justify-content:center;transition:opacity 1.4s;pointer-events:auto}
@@ -68,7 +69,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 <div id="bars" class="ov"></div><div id="big" class="ov"><div class="logo">UNSTRUCK</div></div><div id="zone" class="ov"><i></i><b></b></div><div id="hand" class="ov"><div></div></div><div id="hint" class="ov"><div></div></div><div id="cred" class="ov"><i></i><b></b></div>
 <div id="skip" class="ov"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9"/></svg></div>
 <div id="stick"><i></i></div><div id="jump" aria-label="Jump"><svg viewBox="0 0 46 46" fill="none" stroke="#f9ecd0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 25 23 12l12 13"/><path d="M13 35q10 5 20 0" opacity=".7"/></svg></div><button id="pauseB" aria-label="Pause"><i></i><i></i></button>
-<div id="knock" aria-label="Knock"><svg viewBox="0 0 32 32" fill="none" stroke="#f9ecd0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c0-6 1.500-10.500 7-10.500S23 11 23 17c0 2.500 1.200 4 2.500 5.500h-19C7.800 21 9 19.500 9 17z"/><path d="M14 26q2 1.600 4 0" /><path d="M4.500 8.500 6.500 10M27.500 8.500l-2 1.500M16 2v1.500" opacity=".75"/></svg></div>
+<div id="knock" aria-label="Knock"><svg viewBox="0 0 32 32" fill="none" stroke="#f9ecd0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.500 17.500 8.700 14.600a1.600 1.600 0 0 0-2.700 1.700l3.300 6c1.500 2.900 3.700 4.700 7 4.700 4.200 0 6.900-2.900 6.900-7.200v-7.300a1.600 1.600 0 0 0-3.200 0v2.500"/><path d="M10.500 17.500V8.600a1.600 1.600 0 0 1 3.200 0v6"/><path d="M13.700 8.300V6.600a1.600 1.600 0 0 1 3.200 0v8"/><path d="M16.900 8.300a1.600 1.600 0 0 1 3.200 0v6.500"/><path d="M4.600 9.300C4.900 7.400 5.700 5.800 6.900 4.500M25.200 4.500c1.200 1.300 2 2.900 2.300 4.800" opacity=".75"/></svg></div>
 <div id="mate"><b></b><i></i></div><div id="note" class="ov"><div></div></div><div class="tag loud"><b>CLAP</b><i></i></div><div class="tag quiet"><b>HUSH</b><i></i></div>
 <div id="lobby" class="ov"><div class="p"></div></div>
 <div id="title" class="ov"><div class="logo">UNSTRUCK</div><div class="menu"></div></div>
