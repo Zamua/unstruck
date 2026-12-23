@@ -84,6 +84,22 @@ def z2(): # PRIME
         if i>=8: s.chord('str',b,' '.join(q[1:4]),3.1,.26 if i<16 else .36,.45)
     M='C5:1.5 D5:.5 E5:1 | G5:2 E5:1 | F5:1.5 E5:.5 D5:1 | C5:3 | A4:1.5 C5:.5 F5:1 | E5:2 C5:1 | D5:1 B4:1 G4:1 | B4:3 | C5:1.5 D5:.5 E5:1 | D5:1 G5:2 | E5:1.5 D5:.5 C5:1 | E5:3 | F5:1 A5:1 F5:1 | D5:1 G5:1 B5:1 | C6:3 | -:3'
     s.mel('fl',24,' '.join(M.split('|')[:8]),.5,.45); s.mel('horn',48,M,.55,.5,-12); s.mel('cel',48,M,.34,.5,12); s.mel('str',72,' '.join(M.split('|')[8:]),.4,.5); s.out('z2',.88,2.8)
+def z7(): # DUET: one asks in bronze, the other answers in wool, and then neither waits any longer
+    s=Song(92,128); C7=['F3 C4 A4','C3 G3 E4','D3 A3 F4','Bb2 F3 D4','F3 C4 A4','A2 E3 C4','Bb2 F3 D4','C3 G3 E4','D3 A3 F4','A2 E3 C4','Bb2 F3 D4','F3 C4 A4','G2 D3 Bb3','D3 A3 F4','Bb2 F3 D4','C3 G3 E4']
+    for i in range(32):
+        c=C7[i%16]; b=i*4; q=c.split(); r=q[0] if hz(q[0])<125 else up(q[0],-1); lo=.8 if i<8 or i>=28 else 1
+        for k,(j,o) in enumerate(((0,0),(2,0),(1,0),(2,0),(0,1),(2,0),(1,0),(2,0))): s.add('harp',b+k*.5,up(q[j],o),.5,(.40 if k%4==0 else .25)*lo,.4)
+        s.add('pz',b,r,1,.52*lo,.2); s.add('pz',b+2.5,q[1] if hz(q[1])<200 else up(q[1],-1),1,.34*lo,.2); s.add('pz',b+3,r,1,.30*lo,.2)
+        if 8<=i<28: s.chord('str',b,c,4.2,.22 if i<16 else .31,.5)
+        if i>=16 and i%2==0: s.add('bs',b,r,8 if C7[(i+1)%16].split()[0]==q[0] else 4,.34,.2)
+    ask=['C5:1 A4:.5 C5:.5 F5:2 | E5:1 D5:.5 E5:.5 C5:2','A4:1 C5:.5 D5:.5 F5:2 | G5:1 E5:.5 C5:.5 A4:2','D5:1 F5:.5 G5:.5 A5:2 | G5:1 E5:.5 D5:.5 C5:2','Bb4:1 D5:.5 F5:.5 G5:2 | F5:1 D5:.5 F5:.5 A5:2']
+    say=['-:1 F5:.5 G5:.5 A5:1.5 F5:.5 | D5:1 F5:1 D5:2','-:1 D5:.5 F5:.5 Bb5:1.5 A5:.5 | G5:1 E5:1 C5:2','-:1 D5:.5 F5:.5 Bb5:1.5 A5:.5 | A5:1 G5:.5 A5:.5 F5:2','-:1 F5:.5 D5:.5 Bb5:1.5 A5:.5 | G5:1 E5:.5 G5:.5 C6:2']
+    for k in range(4):
+        b=k*16; s.mel('cel',b,ask[k],.50,.5); s.mel('bell',b,ask[k],.13,.7,-12); s.mel('fl',b+8,say[k],.46,.55)
+    for k in range(4): # together: each one's line under the other's
+        b=64+k*16; s.mel('cel',b,ask[k],.46,.5); s.mel('fl',b+8,say[k],.50,.55)
+        if k<3: s.mel('horn',b+8,ask[(k+1)%4].replace('5','4'),.26,.5); s.mel('oo',b,say[k-1],.15,.6,-12)
+    s.out('z7',.86,3.4)
 def z3(): # TIERCE
     s=Song(100,128); C3=['D3 A3 F4','D3 A3 F4','F3 C4 A4','G3 D4 B4','D3 A3 F4','C3 G3 E4','Bb2 F3 D4','A2 E3 C#4']
     for i in range(32):

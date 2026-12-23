@@ -8,6 +8,7 @@ export const ZONES = [
   { name: 'Quint', az: 20, el: 34, sun: [.52, .68, 1.0], sunI: 1.9, zen: [.010, .022, .062], hor: [.055, .10, .18], haze: [.030, .058, .12], hazeSun: [.13, .19, .32], gnd: [.02, .03, .05], fog: .0018, fogB: .07, mistY: -5, exp: 2.25, cloud: .45, stars: 1, sat: 1.0, bloom: 1.4 },
   { name: 'Nominal', az: 75, el: 9, sun: [1.0, .56, .36], sunI: 5.6, zen: [.12, .20, .44], hor: [.95, .58, .50], haze: [.62, .50, .60], hazeSun: [1.7, .85, .55], gnd: [.40, .32, .34], fog: .0012, fogB: .06, mistY: 118, exp: 1.0, cloud: .40, stars: .25, sat: 1.05, bloom: 1.2 },
   { name: '', az: 118, el: 13 },
+  { name: 'The belfry', az: 34, el: 25, sun: [1.0, .70, .38], sunI: 6.6, zen: [.06, .19, .40], hor: [.52, .52, .48], haze: [.28, .37, .40], hazeSun: [1.3, .78, .40], gnd: [.20, .20, .19], fog: .0024, fogB: .05, mistY: -16, exp: .94, cloud: .5, stars: 0, sat: 1.16, bloom: 1.0 },
 ];
 export const SUNS = ZONES.map(z => dir(z.az, z.el));
 for (const S of SUNS) { S.isVector3 = true; }

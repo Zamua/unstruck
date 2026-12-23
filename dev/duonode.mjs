@@ -1,0 +1,1 @@
+import fs from 'fs'; import zlib from 'zlib'; import { World } from './duobot.mjs'; const gz = zlib.gunzipSync(fs.readFileSync('public/duet.bin.gz')); World.meta = JSON.parse(fs.readFileSync('src/duo/duet.json')); World.buf = gz.buffer.slice(gz.byteOffset, gz.byteOffset + gz.byteLength);

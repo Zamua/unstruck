@@ -4,12 +4,14 @@ export const NW = 8;
 export const U = {
   uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Vector3() }, uZen: { value: new THREE.Vector3() }, uHor: { value: new THREE.Vector3() }, uHaze: { value: new THREE.Vector3() }, uHazeSun: { value: new THREE.Vector3() }, uGnd: { value: new THREE.Vector3() }, uFog: { value: new THREE.Vector4(.004, .05, -5, 1) },
   uCloud: { value: .5 }, uStars: { value: 0 }, uNoise: { value: null }, uTexA: { value: null }, uTexB: { value: null },
-  uWave: { value: Array.from({ length: NW }, () => new THREE.Vector4()) }, uFront: { value: Array.from({ length: NW }, () => new THREE.Vector4()) }, uAwake: { value: new Float32Array(8) }, uSong: { value: new THREE.Vector2(1e4, 1e4) },
+  uWave: { value: Array.from({ length: NW }, () => new THREE.Vector4()) }, uFront: { value: Array.from({ length: NW }, () => new THREE.Vector4()) }, uAwake: { value: new Float32Array(8) }, uSong: { value: new THREE.Vector2(1e4, 1e4) }, uDull: { value: Array.from({ length: 3 }, () => new THREE.Vector4()) },
   uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowP: { value: new THREE.Vector4(1 / 2048, 1, 40, 0) }, uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uHeroR: { value: 0 }, uWind: { value: new THREE.Vector4(1, 0, .5, 1) }, uPreview: { value: new THREE.Vector4(0, 0, 0, 0) }, uEmit: { value: new THREE.Vector3() },
 };
 export const COMMON = /* glsl */`
 precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow;
-uniform float uTime, uCloud, uStars, uHeroR; uniform vec3 uCam, uSun, uSunCol, uZen, uHor, uHaze, uHazeSun, uGnd; uniform vec4 uFog, uHero, uWind, uPreview; uniform sampler2D uNoise; uniform vec4 uWave[${NW}]; uniform vec4 uFront[${NW}]; uniform float uAwake[8]; uniform vec2 uSong;
+uniform float uTime, uCloud, uStars, uHeroR; uniform vec3 uCam, uSun, uSunCol, uZen, uHor, uHaze, uHazeSun, uGnd; uniform vec4 uFog, uHero, uWind, uPreview; uniform sampler2D uNoise; uniform vec4 uWave[${NW}]; uniform vec4 uFront[${NW}]; uniform float uAwake[8]; uniform vec2 uSong; uniform vec4 uDull[3];
+// a heavy landing: breaks dark stone for a moment, wakes nothing. x: inside, y: its edge
+vec2 dull(vec3 p){float i=0.,e=0.;for(int k=0;k<3;k++){vec4 w=uDull[k];if(w.w>.01){float d=distance(p,w.xyz);i=max(i,step(d,w.w));e=max(e,exp(-abs(d-w.w)*3.2));}}return vec2(i,e);}
 float sq(float x){return x*x;} float luma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 hazeCol(vec3 d){float s=max(dot(d,uSun),0.);return uHaze+uHazeSun*(pow(s,5.)*.35+pow(s,28.)*.5);}
@@ -38,7 +40,7 @@ uniform sampler2DArray uTexA, uTexB; uniform vec3 uEmit; in vec3 vP; in vec3 vN;
 void main(){
  vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 Ng=normalize(vN);
  float wob=(texture(uNoise,vP.xz*.21+vP.y*.13).a-.5)*.5;vec2 S=sound(vP+vec3(wob));
- ${kind === 'echo' ? 'if(S.x<.5)discard;' : kind === 'hush' ? 'if(S.x>.5)discard;' : ''}
+ ${kind === 'echo' ? 'if(S.x<.5)discard;' : kind === 'hush' ? 'S=max(S,dull(vP+vec3(wob)));if(S.x>.5)discard;' : ''}
  vec4 A,B;vec3 N;
  if(vL==2.){vec3 w=pow(abs(Ng),vec3(5.));w/=w.x+w.y+w.z;vec3 q=vP/7.;vec4 ax=texture(uTexA,vec3(q.zy,2.)),ay=texture(uTexA,vec3(q.xz,2.)),az=texture(uTexA,vec3(q.xy,2.));vec4 bx=texture(uTexB,vec3(q.zy,2.)),by=texture(uTexB,vec3(q.xz,2.)),bz=texture(uTexB,vec3(q.xy,2.));A=ax*w.x+ay*w.y+az*w.z;B=bx*w.x+by*w.y+bz*w.z;vec3 nx=vec3(0.,bx.y*2.-1.,bx.x*2.-1.),ny=vec3(by.x*2.-1.,0.,by.y*2.-1.),nz=vec3(bz.x*2.-1.,bz.y*2.-1.,0.);N=normalize(Ng+(nx*w.x+ny*w.y+nz*w.z)*1.2);}
  else{A=texture(uTexA,vec3(vUv,vL));B=texture(uTexB,vec3(vUv,vL));
@@ -68,5 +70,5 @@ void main(){
  c+=${kind === 'hush' ? 'vec3(.45,.3,1.3)' : 'vec3(1.35,.80,.30)'}*S.y*S.y*(${kind === 'solid' ? '.30+.5*A.a*0.' : '1.5'});
  c=air(c,vP);if(!(luma(c)<1e4))c=vec3(0.);o=vec4(min(c,vec3(60.)),0.);}
 `;
-export const DEPTH_FRAG = kind => COMMON + `in vec3 vP; out vec4 o; void main(){${kind === 'echo' ? 'if(sound(vP).x<.5)discard;' : kind === 'hush' ? 'if(sound(vP).x>.5)discard;' : ''}o=vec4(1.);}`;
+export const DEPTH_FRAG = kind => COMMON + `in vec3 vP; out vec4 o; void main(){${kind === 'echo' ? 'if(sound(vP).x<.5)discard;' : kind === 'hush' ? 'if(max(sound(vP).x,dull(vP).x)>.5)discard;' : ''}o=vec4(1.);}`;
 export const DEPTH_VERT = `out vec3 vP; void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
