@@ -22,7 +22,3 @@ DIST=dist node dev/duonet.mjs           # two browsers playing together
 ```
 
 More are described in `DESIGN.md`. The browser tests need Playwright with Chromium. Some scripts expect the work folder to be `/home/user/un`.
-
-## Versions
-
-`node build.mjs` prints a build number made from the files, such as `6d36cecc`. Release commits carry that number, and checking one out builds the same number again.
