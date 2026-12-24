@@ -1,7 +1,7 @@
 // The Singing Ice: a frozen lake with a drowned town in it, the glacier that feeds it, and the hollow underneath
 const NIGHT = { wind: .35, gale: .12, loop: ['z24', 80, .6], az: 212, el: 27, sun: [.62, .78, 1.0], sunI: 1.7, zen: [.006, .017, .050], hor: [.024, .066, .104], haze: [.020, .052, .084], hazeSun: [.10, .16, .25], gnd: [.030, .052, .078], fog: .0014, fogB: .07, mistY: -13, exp: 1.9, cloud: .30, stars: 1, sat: 1.08, bloom: 1.35 };
 export default {
-  id: 'ice', camp: 'solo', rec: 'ice', name: 'The singing ice', live: true, waves: 12, extra: 'giant.dat', vista: { p: [-9, 3.4, 2], look: [6, 7, 60], zone: 24 },
+  id: 'ice', camp: 'solo', rec: 'ice', name: 'The Singing Ice', live: true, waves: 12, extra: 'giant.dat', vista: { p: [-9, 3.4, 2], look: [6, 7, 60], zone: 24 },
   zones: {
     24: NIGHT,
     25: { ...NIGHT, wind: .8, gale: .2, loop: ['z25', 80, .6], zen: [.008, .015, .056], hor: [.034, .062, .118], haze: [.026, .048, .092], gnd: [.026, .046, .076], mistY: -2, fogB: .06 },

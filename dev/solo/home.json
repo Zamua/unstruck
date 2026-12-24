@@ -1,0 +1,70 @@
+{
+ "far": {
+  "place": "tower",
+  "p": [
+   34,
+   150,
+   -262
+  ],
+  "look": [
+   2,
+   88,
+   0
+  ],
+  "fov": 54,
+  "zone": 2,
+  "near": 60,
+  "far": 460,
+  "js": "for(const m of ['m1','m2','m3','m4','m5'])g.sim.done.add(m);g.sim.done.delete('end');g.setAwake(true);"
+ },
+ "tower": {
+  "place": "tower",
+  "p": [
+   26,
+   186,
+   -104
+  ],
+  "look": [
+   0,
+   84,
+   -4
+  ],
+  "fov": 56,
+  "zone": 3,
+  "round": [
+   0,
+   0,
+   230
+  ],
+  "js": "for(const m of ['m1','m2','m3','m4','m5'])g.sim.done.add(m);g.sim.done.delete('end');g.setAwake(true);"
+ },
+ "sand": {
+  "place": "sand",
+  "fov": 50,
+  "near": 6,
+  "far": 420
+ },
+ "ice": {
+  "place": "ice",
+  "near": 4,
+  "far": 260
+ },
+ "under": {
+  "place": "undertone",
+  "p": [
+   2,
+   17,
+   18
+  ],
+  "look": [
+   70,
+   -3,
+   -4
+  ],
+  "fov": 50,
+  "zone": 16,
+  "near": 14,
+  "far": 420,
+  "sea": 0
+ }
+}

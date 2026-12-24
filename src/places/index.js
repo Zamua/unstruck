@@ -11,8 +11,8 @@
 //  common   GLSL for every shader (uniforms and functions);  uniforms: what goes with it
 //  surf     GLSL in the surface shader once alb, rough, metal, mask and N are known, before the light;  shade: once the shadow sh is known;  lit: after the light, once c is the lit colour
 //  air      GLSL that takes the place of air(col, p), what lies between the eye and a point, and of skyAir(col, dir) for the sky
-import tower from './tower.js'; import undertone from './undertone.js'; import ice from './ice.js'; import sand from './sand.js'; import belfry from './belfry.js'; import organ from './organ.js'; import strings from './strings.js'; import rain from './rain.js'; import moon from './moon.js';
-export const PLACES = [tower, undertone, ice, sand, belfry, organ, strings, rain, moon].filter(Boolean); // the build leaves out what is not live
+import tower from './tower.js'; import undertone from './undertone.js'; import ice from './ice.js'; import sand from './sand.js'; import canyon from './canyon.js'; import belfry from './belfry.js'; import organ from './organ.js'; import strings from './strings.js'; import rain from './rain.js'; import moon from './moon.js';
+export const PLACES = [tower, undertone, ice, sand, canyon, belfry, organ, strings, rain, moon].filter(Boolean); // the build leaves out what is not live
 /* global __ALL */
 const ALL = typeof __ALL === 'undefined' || __ALL; // node build.mjs --all, and the bakers
 export const place = id => PLACES.find(p => p.id === id && (p.live || ALL)), camp = c => PLACES.filter(p => p.camp === c && (p.live || ALL));
