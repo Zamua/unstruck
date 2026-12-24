@@ -33,3 +33,4 @@ export class IceSim extends Sim {
   toStart() { super.toStart(); this.deep = 0; if (this.sheets) { this.pend.length = 0; for (const s of this.sheets) { s.on = s.m.on = true; s.crack = 0; s.grow = 1; s.t = 99; } } }
   killY() { const p = this.hero.pos; if (!this.deep && p.z > 296) return 6; for (const w of this.waters || []) if (p.x > w.min[0] && p.x < w.max[0] && p.z > w.min[2] && p.z < w.max[2] && p.y > w.min[1] && p.y < w.max[1]) return w.kill; return super.killY(); }
 }
+export default IceSim;

@@ -27,3 +27,4 @@ export class CanyonSim extends Sim {
   toStart() { super.toStart(); if (this.balls) { this.balls.length = this.wait.length = 0; for (const d of this.dishes) { d.k = 0; if (d.aims) d.aim = 0; } this.log.length = this.acts.length = 0; this.two = 0; } }
   killY() { const c = this.check, p = this.hero.pos; for (const w of this.of('pit')) if (p.z > w.min[2] && p.z < w.max[2] && p.x > w.min[0] && p.x < w.max[0]) return w.kill; return super.killY(); }
 }
+export default CanyonSim;
