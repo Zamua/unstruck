@@ -59,6 +59,6 @@ export class Strings extends DuoSim {
     // both on their plates: the great felt lifts, and the wind does the rest
     if (!F.free) { const [a, b] = ['KR', 'KB'].map(k => this.byId[k]); if (a?.down && b?.down) { F.free = true; this.emit({ t: 'aeolian' }); } } if (F.free) this.blow += dt; this.hats(dt); }
   hats() { const g = this.sling; if (g) g.horns.forEach((m, i) => { const q = i ? 1 : -1; m.set(g.pos.x + cos(g.yaw) * q * 2.35, g.pos.y + 2.6, g.pos.z - sin(g.yaw) * q * 2.35); }); for (const p of this.pegs) p.m.set(p.pos.x, p.pos.y + 1.25 - .95 * p.k, p.pos.z); }
-  tell(s) { const g = this.sling; if (!g) return; if (this.loud) { if (g.mine) s.g = r2(g.mine); } else s.g = r2(g.yaw); }
-  mind(l) { if (this.loud) { if (typeof l.g === 'number') this.mate.gy = l.g; } else this.mate.gs = clamp(+l.g || 0, 0, 4); }
+  tell(s) { const g = this.sling; if (!g) return; if (this.loud) { if (g.mine) s.x = r2(g.mine); } else s.x = r2(g.yaw); } // never 'g': that one says which round a message belongs to (pair.js)
+  mind(l) { if (this.loud) { if (typeof l.x === 'number') this.mate.gy = l.x; } else this.mate.gs = clamp(+l.x || 0, 0, 4); }
 }

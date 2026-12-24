@@ -1,7 +1,7 @@
 // Two people, one place at a time: finding each other, choosing who is who, starting together, and picking it up again when a line breaks.
 // The one who made the link decides when both want different things. Whoever is already playing is never thrown out of it by the other coming back.
 import * as THREE from 'three'; import { Line, ROOM, inApp } from './net.js'; import { NAME, other } from './game.js'; import { DUET, LANTERNS, homeOf, nextOf, at, which, goOn } from './lanterns.js'; import { $, el } from '../ui.js'; import { view } from '../glass.js'; import { CODE, Invite, redeem } from './code.js';
-const VER = 2, copy = async t => { try { await navigator.clipboard.writeText(t); return true; } catch { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { } a.remove(); return ok; } };
+const VER = 3, copy = async t => { try { await navigator.clipboard.writeText(t); return true; } catch { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { } a.remove(); return ok; } };
 const SAY = { loud: 'Drops hard, and makes bells ring.', quiet: 'Lands without a sound, and glides.' };
 export class Pair {
   // host: what the page can do for us: begin(), leave(), audio(), again(), taken(), swapped(), place(p): another place instead of this one, near(p): it may be needed soon, finish(): there is no next one
