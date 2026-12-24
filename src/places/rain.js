@@ -1,7 +1,7 @@
 // Duet: the rain
 const NL = 8, NF = 6;
 export default {
-  id: 'rain', camp: 'duet', rec: 'duet', name: 'The Rain', live: true, lanterns: ['h0', 'h1', 'h2', 'h3', 'h4', 'h5'],
+  id: 'rain', camp: 'duet', rec: 'duet', name: 'The rain', live: true, lanterns: ['h0', 'h1', 'h2', 'h3', 'h4', 'h5'],
   zones: { 11: { loop: ['z11', 96 * 60 / 84, .5], az: 96, el: 11, sun: [.34, .46, .72], sunI: 1.5, zen: [.022, .046, .105], hor: [.115, .185, .27], haze: [.064, .108, .155], hazeSun: [.30, .38, .46], gnd: [.045, .062, .085], fog: .0050, fogB: .09, mistY: -6, exp: 1.30, cloud: .97, stars: 0, sat: 1.12, bloom: 1.25 } },
   slots: ['paper', 'lacquer', 'bamboo'], tiles: [[3, 3], [3, 3], [1.8, .55]], waves: 14,
   // uLamp: the nearest paper lanterns (centre, how far they carry), uLampI: how bright. uRain, uWet: how hard it rains, and how wet everything still is
