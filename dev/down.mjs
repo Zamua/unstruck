@@ -1,4 +1,4 @@
-import fs from 'fs'; import zlib from 'zlib'; import { Sim } from '/home/user/un/src/sim.js';
+import fs from 'fs'; import zlib from 'zlib'; import { Sim } from '../src/sim.js';
 const meta = JSON.parse(fs.readFileSync('src/world.json')), gz = zlib.gunzipSync(fs.readFileSync('public/world.bin.gz')), buf = gz.buffer.slice(gz.byteOffset, gz.byteOffset + gz.byteLength);
 const s = new Sim(meta, buf, { check: 'top', done: ['m1', 'm2', 'm3', 'm4', 'm5'] }), h = s.hero, S = s.of('stair').sort((a, b) => b.i - a.i); let fell = null; s.on.push(e => { if (e.t === 'fall') fell = [h.pos.x, h.pos.y, h.pos.z].map(v => +v.toFixed(2)); });
 const tick = (x, z, j) => s.step(1 / 60, { x, z, jump: j, held: true, plunge: false }); const top = S[0].pos; h.put(top.x, top.y + .1, top.z, 0); for (let i = 0; i < 30; i++) tick(0, 0);

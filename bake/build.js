@@ -13,10 +13,10 @@ export function pier(k, cx, cz, w, y0, y1, o = {}) {
   }
   k.rubble(0, y1 - 2, 0, core * .45, 16, { s: 2 }); k.pop();
 }
-// arcade wall along x: arches between piers, ragged top. snug: the wall sits on the arch rings; without it a gap of about a metre stays open between them
+// arcade wall along x: arches between piers, ragged top. The wall sits on the arch rings
 export function arcade(k, x0, x1, y, z, o = {}) { const n = o.n ?? Math.round((x1 - x0) / 11), bay = (x1 - x0) / n, d = o.d ?? 2.6, pw = o.pw ?? 2.6, span = bay - pw, sp = o.spring ?? 6, top = sp + span / 2 + 2.2, R = rngOf((o.seed ?? 3) + x0 * 7 + y), foot = o.foot ?? 60;
   for (let i = 0; i <= n; i++) { const x = x0 + i * bay, gone = o.gone && o.gone(i, n); k.box(x, y + (gone ? R(1, 4) : sp), z, pw, foot + (gone ? 0 : sp), d, { m: 0, sub: 2.6, b: .12, n: .07 }); if (!gone) { k.box(x, y + sp, z, pw + .5, .5, d + .5, { m: 1, b: .12, sub: 3 }); k.box(x, y + 1, z, pw + .4, 1.2, d + .4, { m: 1, b: .15, sub: 3 }); } }
-  for (let i = 0; i < n; i++) { const x = x0 + (i + .5) * bay, g0 = o.gone && (o.gone(i, n) || o.gone(i + 1, n)); if (g0) { if (!(o.gone(i, n))) k.arch(x, y + sp, z, span, d + .2, 1, { from: 0, to: 3 }); if (!(o.gone(i + 1, n))) k.arch(x, y + sp, z, span, d + .2, 1, { from: 9, to: 11, n: 11 }); continue; } k.arch(x, y + sp, z, span, d + .2, 1, { n: 11 }); k.spandrel(x, y + sp, z, bay, d, top - sp, { th: o.snug ? .95 - pw / 2 : .8 });
+  for (let i = 0; i < n; i++) { const x = x0 + (i + .5) * bay, g0 = o.gone && (o.gone(i, n) || o.gone(i + 1, n)); if (g0) { if (!(o.gone(i, n))) k.arch(x, y + sp, z, span, d + .2, 1, { from: 0, to: 3 }); if (!(o.gone(i + 1, n))) k.arch(x, y + sp, z, span, d + .2, 1, { from: 9, to: 11, n: 11 }); continue; } k.arch(x, y + sp, z, span, d + .2, 1, { n: 11 }); k.spandrel(x, y + sp, z, bay, d, top - sp, { th: .95 - pw / 2 });
     if (!o.flat) k.ruin(x - bay / 2, x + bay / 2, y + top, z, d - .2, t => 1.4 + 2.6 * Math.max(0, noise((x + t * bay) * .13, y, 3.3)) * (o.ragged ?? 1)); }
   if (!o.flat) for (let i = 0; i < n; i++) { const g0 = o.gone && (o.gone(i, n) || o.gone(i + 1, n)); if (!g0) k.box(x0 + (i + .5) * bay, y + top + .25, z, bay, .5, d + .7, { m: 1, sub: 3, b: .12, col: false }); } }
 // bridge deck along +z on arches that go down into the mist
