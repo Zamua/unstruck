@@ -139,4 +139,36 @@ def end(): # after the strike: the world wakes
     s=Song(80,24,7,False); q=[('D2 A2 D3 F#3 A3 D4',4.2,.85),('G2 D3 G3 B3 D4',3,.8),('B2 F#3 B3 D4 F#4',3,.85),('A2 E3 A3 C#4 E4',3,.9),('G2 D3 B3 D4 G4',3,.95),('A2 E3 C#4 E4 A4',3,1),('D2 A2 D3 A3 D4 F#4 A4',6,1)]; b=1.5
     for c,l,v in q: s.chord('str',b,c,l+.1,v*.75,.5); s.chord('ch',b,' '.join(c.split()[2:]),l+.1,v*.72,.6); s.add('tk',b,48,1,v*.8,.45); b+=l
     s.mel('horn',1.5,'D4:2.4 A4:1.8 | B4:2 G4:1 | F#4:1.5 G4:.5 A4:1 | C#5:2 A4:1 | D5:2 B4:1 | E5:1.5 D5:.5 C#5:1 | D5:6',.9,.5); s.mel('str',1.5,'D5:2.4 A5:1.8 | B5:2 G5:1 | F#5:1.5 G5:.5 A5:1 | C#6:2 A5:1 | D6:2 B5:1 | E6:1.5 D6:.5 C#6:1 | D6:6',.6,.5); [s.add('bell',b,n,4,.4,.6) for b,n in((5.7,'D4'),(8.7,'F#4'),(11.7,'A4'),(14.7,'B4'),(17.7,'C#5'),(20.7,'D5'),(21.2,'A4'),(21.7,'F#4'),(22.2,'D4'))]; s.out('end',1.35,4.6)
+# --- THE DANCING SAND
+def z32(): # a morning at the end of the river: harp like water that runs out, a flute, a hand drum far off
+    s=Song(76,72); C=['D3 A3 D4','C3 G3 E4','F3 C4 A4','G3 D4 B4','D3 A3 F4','A2 E3 C4','G3 D4 B4','D3 A3 D4','F3 C4 A4','C3 G3 E4','G2 D3 B3','D3 A3 F4']
+    for i in range(24):
+        b=i*3; q=C[i%12].split(); q=q+[up(x) for x in q]; lo=.75 if i<4 else 1
+        [s.add('harp',b+k*.5,q[j],.5,(.44 if k==0 else .28)*lo,.4) for k,j in enumerate((0,1,2,4,3,1) if i%2==0 else (0,2,3,5,3,2))]
+        if i>=4: s.add('tk',b,66,1,.34,.35); s.add('tk',b+1.5,88,1,.18,.35); s.add('tk',b+2.5,88,1,.22,.35)
+        if i>=8: s.chord('str',b,' '.join(q[1:4]),3.1,.20 if i<16 else .28,.5)
+    s.mel('fl',12,'D5:2 E5:.5 F5:.5 | E5:1.5 D5:.5 C5:1 | A4:3 | -:.5 G4:.5 A4:.5 B4:.5 D5:1 | F5:1.5 E5:.25 F5:.25 D5:1 | E5:1 C5:1 A4:1 | B4:1.5 A4:.5 G4:1 | A4:3',.44,.5)
+    s.mel('horn',48,'D4:2 A4:1 | G4:2 E4:1 | F4:1.5 E4:.5 D4:1 | D4:3 | A4:2 C5:1 | B4:1.5 G4:.5 D4:1 | E4:1 F4:1 G4:1 | A4:3',.40,.5); s.mel('fl',60,'A5:2 C6:1 | B5:1.5 G5:.5 D5:1 | E5:1 F5:1 G5:1 | A5:3',.26,.6); s.out('z32',.86,3.2)
+def z33(): # noon: the air stands still over the metal
+    s=Song(58,60,8); [s.chord('oo',b,c,7.8,.24,.7) for b,c in((0,'D3 A3 E4'),(7.5,'C3 G3 D4'),(15,'F3 C4 G4'),(22.5,'G2 D3 A3'),(30,'D3 A3 F4'),(37.5,'A2 E3 B3'),(45,'F3 C4 E4'),(52.5,'G3 D4 A4'))]; [s.add('bs',b,n,7.6,.36,.3) for b,n in((0,'D2'),(7.5,'C2'),(15,'F1'),(22.5,'G1'),(30,'D2'),(37.5,'A1'),(45,'F1'),(52.5,'G1'))]
+    for i in range(20):
+        b=i*3; s.add('pz',b,('D3','D3','A3','C3','D3')[i%5],1,.34,.3); s.add('pz',b+1.5,('A3','F3','E3','G3','A3')[i%5],1,.22,.3); s.add('tk',b+(0 if i%2==0 else 2.25),58,1,.22,.5)
+    [s.add('cel',b,n,3,v,.8) for b,n,v in((2,'A5',.30),(3.5,'E6',.22),(9,'G5',.28),(11,'D6',.2),(16.5,'C6',.28),(18,'G6',.18),(25,'A5',.26),(32,'F6',.26),(33.5,'D6',.2),(40,'E6',.26),(41,'B5',.2),(47,'C6',.28),(49,'E6',.2),(55,'D6',.26))]; s.mel('fl',30,'-:1 A4:1 D5:2 | C5:.5 D5:.5 F5:2.5 | E5:3.5 | -:.5 B4:1 E5:2 | D5:4 | C5:1 E5:2.5 | D5:1 A4:3 | -:1',.30,.7); s.out('z33',.74,4.6,1.05)
+def z34(): # the storm
+    s=Song(104,112); C=['D3 A3 D4','D3 A3 D4','Bb2 F3 D4','C3 G3 E4','D3 A3 F4','D3 A3 F4','G2 D3 Bb3','A2 E3 A3']
+    for i in range(28):
+        b=i*4; q=C[i%8].split(); r=q[0] if hz(q[0])<150 else up(q[0],-1); [s.add('sp',b+k*.5,(r,r,up(r),r,q[1],r,up(r),q[1])[k],.5,(.60 if k in(0,3,6) else .34)*(1 if i>=2 else .7),.25) for k in range(8)]
+        [s.add('tk',b+t,f,1,v,.35) for t,f,v in ((0,46,.8),(1.5,60,.45),(3,60,.55),(3.5,72,.35))]
+        s.add('bs',b,r if hz(r)<100 else up(r,-1),4,.42,.2)
+        if i>=8: s.chord('str',b,' '.join(q[1:]),4.1,.30,.45)
+        if i%4==3: s.add('gl',b,q[1],4,.20,.6) if 'gl' in INS else None
+    s.mel('horn',32,'A4:3 G4:1 | F4:2 D4:2 | D4:3 F4:1 | E4:4 | D4:2 F4:2 | A4:3 C5:1 | Bb4:2 G4:2 | A4:4',.56,.5); s.mel('horn',64,'D4:3 E4:1 | F4:2 A4:2 | Bb4:3 A4:1 | G4:2 E4:2 | F4:3 A4:1 | D5:4 | Bb4:2 G4:2 | E4:4',.6,.5); s.mel('horn',64,'D3:3 E3:1 | F3:2 A3:2 | Bb3:3 A3:1 | G3:2 E3:2 | F3:3 A3:1 | D4:4 | Bb3:2 G3:2 | E3:4',.45,.5); s.out('z34',.92,2.8)
+def z35(): # evening after the storm: everything the day has said, slowly, in strings
+    s=Song(66,72); C=['D3 A3 F#4','B2 F#3 D4','G2 D3 B3','A2 E3 C#4','D3 A3 F#4','F#2 C#3 A3','G2 D3 B3','D3 A3 F#4','B2 F#3 D4','F#2 C#3 A3','G2 D3 B3','A2 E3 C#4']
+    for i in range(24):
+        b=i*3; q=C[i%12].split(); s.chord('str',b,' '.join(q[1:]+[up(q[1])]),3.2,.32 if i<12 else .44,.55); s.add('bs',b,q[0] if hz(q[0])<100 else up(q[0],-1),3.1,.40,.3); harpbar(s,b,' '.join(up(x) for x in q),.24,(0,1,2,3,2,1))
+        if i>=12: s.chord('ch',b,' '.join(q[1:]),3.1,.20,.6)
+    s.mel('horn',12,'F#4:2 A4:1 | D5:2 C#5:1 | B4:1.5 A4:.5 F#4:1 | A4:3 | F#4:2 E4:1 | D4:1.5 E4:.5 F#4:1 | G4:2 B4:1 | A4:3',.50,.5); s.mel('str',36,'A4:2 D5:1 | F#5:2 E5:1 | D5:1.5 C#5:.5 B4:1 | E5:3 | F#5:2 A5:1 | G5:1.5 F#5:.5 C#5:1 | D5:2 B4:1 | A4:3 | D5:2 F#5:1 | E5:1.5 C#5:.5 A4:1 | B4:2 D5:1 | C#5:3',.46,.5); s.mel('fl',60,'D6:2 F#6:1 | E6:1.5 C#6:.5 A5:1 | B5:2 D6:1 | C#6:3',.24,.6); s.out('z35',.92,3.8)
+def sandend(): # the desert dances
+    s=Song(72,24,7,False); [(s.chord('str',b,c,l,v,.5),s.chord('ch',b,c,l,v*.9,.6),s.add('bs',b,c.split()[0],l,v,.3)) for b,c,l,v in((0,'D2 A2 D3 A3',4.2,.4),(4,'B2 F#3 D4 F#4',4.2,.5),(8,'G2 D3 B3 G4',4.2,.6),(12,'A2 E3 C#4 A4',4.2,.7),(16,'D2 A2 F#3 D4 A4 D5',8,.85))]; s.mel('horn',4,'F#4:2 A4:2 | B4:2 D5:2 | C#5:2 E5:2 | F#5:8',.8,.5); s.mel('horn',4,'F#3:2 A3:2 | B3:2 D4:2 | C#4:2 E4:2 | F#4:8',.6,.5); [s.add('tk',b,46,1,.5+b*.02,.5) for b in range(0,17,2)]; [s.add('harp',4+i*.25,n,1,.24+i*.004,.5) for i,n in enumerate('D4 F#4 A4 B4 D5 F#5 A5 B5 G4 B4 D5 G5 B5 D6 G5 D5 A4 C#5 E5 A5 C#6 E6 A5 E5 D5 F#5 A5 D6 F#6 A6 D7 A6 D6 F#6 A6 D7'.split())]; s.add('bell',16,'D3',8,.8,.7); s.out('sandend',1.15,4.2)
 if __name__=='__main__': [globals()[a]() for a in sys.argv[1:]]
