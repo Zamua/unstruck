@@ -9,9 +9,10 @@
 //  slots    up to three texture layers of its own, which become layers 13, 14 and 15 (bake/slots/<id>.py draws them, bake/pack.py <id> packs them)
 //  tiles    how many metres one tile of each of them covers, [across, up]
 //  common   GLSL for every shader (uniforms and functions);  uniforms: what goes with it
-//  surf     GLSL in the surface shader once alb, rough, metal, mask and N are known, before the light;  lit: the same after it, once c is the lit colour
-import tower from './tower.js'; import ice from './ice.js'; import sand from './sand.js'; import belfry from './belfry.js'; import organ from './organ.js'; import strings from './strings.js'; import moon from './moon.js';
-export const PLACES = [tower, ice, sand, belfry, organ, strings, moon].filter(Boolean); // the build leaves out what is not live
+//  surf     GLSL in the surface shader once alb, rough, metal, mask and N are known, before the light;  shade: once the shadow sh is known;  lit: after the light, once c is the lit colour
+//  air      GLSL that takes the place of air(col, p), what lies between the eye and a point, and of skyAir(col, dir) for the sky
+import tower from './tower.js'; import undertone from './undertone.js'; import ice from './ice.js'; import sand from './sand.js'; import belfry from './belfry.js'; import organ from './organ.js'; import strings from './strings.js'; import moon from './moon.js';
+export const PLACES = [tower, undertone, ice, sand, belfry, organ, strings, moon].filter(Boolean); // the build leaves out what is not live
 /* global __ALL */
 const ALL = typeof __ALL === 'undefined' || __ALL; // node build.mjs --all, and the bakers
 export const place = id => PLACES.find(p => p.id === id && (p.live || ALL)), camp = c => PLACES.filter(p => p.camp === c && (p.live || ALL));

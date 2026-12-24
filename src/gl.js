@@ -2,14 +2,14 @@
 import * as THREE from 'three';
 export let NW = 8; // how many waves the shaders know of: a place can ask for more
 // what the place adds to the shaders (see src/places/index.js), filled in by hook() and put in place by mat() in render.js
-export const HOOK = { common: '', surf: '', lit: '', mine: [] };
-export const fill = s => s.replaceAll('/*NW*/8', NW).replace('/*PLACE_COMMON*/', HOOK.common).replace('/*PLACE_SURF*/', HOOK.surf).replace('/*PLACE_LIT*/', HOOK.lit);
-export function hook(p) { for (const k of HOOK.mine) delete U[k]; const u = p.uniforms ? p.uniforms(THREE) : {}; HOOK.mine = Object.keys(u); Object.assign(U, u); NW = p.waves || 8; HOOK.common = (p.lines ? '#define LINES\n' : '') + (p.common || ''); HOOK.surf = p.surf || ''; HOOK.lit = p.lit || ''; const vec = () => Array.from({ length: NW }, () => new THREE.Vector4()); U.uWave.value = vec(); U.uWaveB.value = vec(); U.uFront.value = vec(); U.uShade.value.set(0, 0, 0, 0); U.uAwake.value.fill(0); U.uSong.value.set(1e4, 1e4); U.uDull.value.forEach(v => v.set(0, 0, 0, 0)); U.uPreview.value.set(0, 0, 0, 0); }
+export const HOOK = { common: '', surf: '', lit: '', shade: '', air: '', mine: [] };
+export const fill = s => s.replaceAll('/*NW*/8', NW).replace('/*PLACE_COMMON*/', HOOK.common).replace('/*PLACE_SURF*/', HOOK.surf).replace('/*PLACE_SHADE*/', HOOK.shade).replace('/*PLACE_LIT*/', HOOK.lit).replace(/\/\*AIR\*\/[^]*?\/\*RIA\*\//, m => HOOK.air || m);
+export function hook(p) { for (const k of HOOK.mine) delete U[k]; const u = p.uniforms ? p.uniforms(THREE) : {}; HOOK.mine = Object.keys(u); Object.assign(U, u); NW = p.waves || 8; HOOK.common = (p.lines ? '#define LINES\n' : '') + (p.common || ''); HOOK.surf = p.surf || ''; HOOK.shade = p.shade || ''; HOOK.lit = p.lit || ''; HOOK.air = p.air || ''; const vec = () => Array.from({ length: NW }, () => new THREE.Vector4()); U.uWave.value = vec(); U.uWaveB.value = vec(); U.uFront.value = vec(); U.uShade.value.set(0, 0, 0, 0); U.uAwake.value.fill(0); U.uSong.value.set(1e4, 1e4); U.uDull.value.forEach(v => v.set(0, 0, 0, 0)); U.uPreview.value.set(0, 0, 0, 0); U.uKey.value.set(0, 0, 0); }
 export const U = {
   uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Vector3() }, uZen: { value: new THREE.Vector3() }, uHor: { value: new THREE.Vector3() }, uHaze: { value: new THREE.Vector3() }, uHazeSun: { value: new THREE.Vector3() }, uGnd: { value: new THREE.Vector3() }, uFog: { value: new THREE.Vector4(.004, .05, -5, 1) },
   uCloud: { value: .5 }, uStars: { value: 0 }, uNoise: { value: null }, uTexA: { value: null }, uTexB: { value: null },
   uWave: { value: Array.from({ length: NW }, () => new THREE.Vector4()) }, uWaveB: { value: Array.from({ length: NW }, () => new THREE.Vector4()) }, uShade: { value: new THREE.Vector4() }, uFront: { value: Array.from({ length: NW }, () => new THREE.Vector4()) }, uAwake: { value: new Float32Array(8) }, uSong: { value: new THREE.Vector2(1e4, 1e4) }, uDull: { value: Array.from({ length: 3 }, () => new THREE.Vector4()) },
-  uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowP: { value: new THREE.Vector4(1 / 2048, 1, 40, 0) }, uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uHeroR: { value: 0 }, uWind: { value: new THREE.Vector4(1, 0, .5, 1) }, uPreview: { value: new THREE.Vector4(0, 0, 0, 0) }, uEmit: { value: new THREE.Vector3() },
+  uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowP: { value: new THREE.Vector4(1 / 2048, 1, 40, 0) }, uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uHeroR: { value: 0 }, uWind: { value: new THREE.Vector4(1, 0, .5, 1) }, uPreview: { value: new THREE.Vector4(0, 0, 0, 0) }, uEmit: { value: new THREE.Vector3() }, uKey: { value: new THREE.Vector3() }, // uKey: a soft light on the hero alone, for places where no other reaches
 };
 export const COMMON = /* glsl */`
 precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow;
@@ -21,7 +21,9 @@ float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return 
 vec3 hazeCol(vec3 d){float s=max(dot(d,uSun),0.);return uHaze+uHazeSun*(pow(s,5.)*.35+pow(s,28.)*.5);}
 vec3 skyBase(vec3 d){float y=max(d.y,0.);float s=max(dot(d,uSun),0.);vec3 c=mix(uHor,uZen,1.-exp(-y*4.2));c=mix(c,hazeCol(d),exp(-y*9.));c+=uHazeSun*(pow(s,8.)*.18+pow(s,60.)*.45)*(1.-.6*exp(-y*5.));return c;}
 // exponential height fog, integrated along the view ray
-vec3 air(vec3 col,vec3 p){vec3 v=p-uCam;float d=length(v);vec3 n=v/max(d,1e-3);float b=uFog.y,y0=uCam.y-uFog.z;float k=b*v.y;float f=abs(k)>1e-4?(1.-exp(-k))/k:1.;float low=min(exp(-b*max(y0,-40.))*f,6.)*d*.019;float a=1.-exp(-(uFog.x*d+low));float dn=smoothstep(uFog.z+5.,uFog.z-7.,p.y);a=max(a,dn);return mix(col,hazeCol(n),a);}
+/*AIR*/vec3 air(vec3 col,vec3 p){vec3 v=p-uCam;float d=length(v);vec3 n=v/max(d,1e-3);float b=uFog.y,y0=uCam.y-uFog.z;float k=b*v.y;float f=abs(k)>1e-4?(1.-exp(-k))/k:1.;float low=min(exp(-b*max(y0,-40.))*f,6.)*d*.019;float a=1.-exp(-(uFog.x*d+low));float dn=smoothstep(uFog.z+5.,uFog.z-7.,p.y);a=max(a,dn);return mix(col,hazeCol(n),a);}
+#define skyAir(c,n) (c)
+/*RIA*/
 /*PLACE_COMMON*/
 #ifdef LINES
 // a sound that runs along a string or in a beam. uWaveB: from one end to the other, w: 1 for a beam, which wool in the way (uShade) swallows
@@ -72,6 +74,7 @@ void main(){
  float awake=uAwake[vZ&7];float alive=max(awake,S.x);
  vec3 mut=mix(vec3(luma(alb)),alb,.55)*vec3(.90,.97,1.06);alb=mix(mut,alb*1.04,alive);
  float ao=vG.x*vG.x*.75+vG.x*.25;ao*=mix(1.,tao,.85);float sh=shadowAt(vP,Ng,vG.z);sh*=smoothstep(0.,.12,dot(Ng,uSun)+.04);
+ /*PLACE_SHADE*/
  // contact shadow and landing ring of the hero
  {vec2 h=vP.xz-uHero.xz;float dy=uHero.y-vP.y;if(dy>-.35&&Ng.y>.4){float r=length(h);float fall=exp(-max(dy,0.)*.09);float bl=smoothstep(.62,.05,r)*.75*fall*smoothstep(-.35,-.05,dy);ao*=1.-bl;sh*=1.-bl*(uHero.w>.5?.7:.25);}}
  vec3 sp;vec3 c=lit(alb,N,V,rough,metal,sh,ao,vG.y,sp);

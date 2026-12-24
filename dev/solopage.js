@@ -1,6 +1,6 @@
 // In the page, for dev/s/solo.mjs: the scripted solutions of a solo map played in the real game
-import * as THREE from 'three'; import { U } from '../src/gl.js'; import { Bot } from './bot.mjs'; import { TESTS as sand } from './solo-sand.mjs'; import { TESTS as ice } from './solo-ice.mjs';
-const T = { sand, ice }; window.THREE = THREE; window.U = U; window.v3 = (...a) => new THREE.Vector3(...a);
+import * as THREE from 'three'; import { U } from '../src/gl.js'; import { Bot } from './bot.mjs'; import { TESTS as sand } from './solo-sand.mjs'; import { TESTS as ice } from './solo-ice.mjs'; import { TESTS as undertone } from './solo-undertone.mjs';
+const T = { sand, ice, undertone }; window.THREE = THREE; window.U = U; window.v3 = (...a) => new THREE.Vector3(...a);
 window.look = (c, l, f = 52) => { const C = R.cam; C.position.set(...c); C.fov = f; C.updateProjectionMatrix(); C.up.set(0, 1, 0); C.lookAt(...l); U.uCam.value.copy(C.position); R.frame(v3(...l)); return document.querySelector('#c').toDataURL('image/jpeg', .92); };
 window.snap = () => { shot(); return document.querySelector('#c').toDataURL('image/jpeg', .92); };
 // f(k, sim) is called after every sixtieth of a second

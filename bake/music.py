@@ -206,4 +206,39 @@ def z35(): # evening after the storm: everything the day has said, slowly, in st
     s.mel('horn',12,'F#4:2 A4:1 | D5:2 C#5:1 | B4:1.5 A4:.5 F#4:1 | A4:3 | F#4:2 E4:1 | D4:1.5 E4:.5 F#4:1 | G4:2 B4:1 | A4:3',.50,.5); s.mel('str',36,'A4:2 D5:1 | F#5:2 E5:1 | D5:1.5 C#5:.5 B4:1 | E5:3 | F#5:2 A5:1 | G5:1.5 F#5:.5 C#5:1 | D5:2 B4:1 | A4:3 | D5:2 F#5:1 | E5:1.5 C#5:.5 A4:1 | B4:2 D5:1 | C#5:3',.46,.5); s.mel('fl',60,'D6:2 F#6:1 | E6:1.5 C#6:.5 A5:1 | B5:2 D6:1 | C#6:3',.24,.6); s.out('z35',.92,3.8)
 def sandend(): # the desert dances
     s=Song(72,24,7,False); [(s.chord('str',b,c,l,v,.5),s.chord('ch',b,c,l,v*.9,.6),s.add('bs',b,c.split()[0],l,v,.3)) for b,c,l,v in((0,'D2 A2 D3 A3',4.2,.4),(4,'B2 F#3 D4 F#4',4.2,.5),(8,'G2 D3 B3 G4',4.2,.6),(12,'A2 E3 C#4 A4',4.2,.7),(16,'D2 A2 F#3 D4 A4 D5',8,.85))]; s.mel('horn',4,'F#4:2 A4:2 | B4:2 D5:2 | C#5:2 E5:2 | F#5:8',.8,.5); s.mel('horn',4,'F#3:2 A3:2 | B3:2 D4:2 | C#4:2 E4:2 | F#4:8',.6,.5); [s.add('tk',b,46,1,.5+b*.02,.5) for b in range(0,17,2)]; [s.add('harp',4+i*.25,n,1,.24+i*.004,.5) for i,n in enumerate('D4 F#4 A4 B4 D5 F#5 A5 B5 G4 B4 D5 G5 B5 D6 G5 D5 A4 C#5 E5 A5 C#6 E6 A5 E5 D5 F#5 A5 D6 F#6 A6 D7 A6 D6 F#6 A6 D7'.split())]; s.add('bell',16,'D3',8,.8,.7); s.out('sandend',1.15,4.2)
+def z16(): # the sea of mist: breath, drops, and four notes from a long way down
+    s=Song(60,64,6); C=['D3 A3 E4','D3 A3 F4','Bb2 F3 D4','C3 G3 E4','D3 A3 E4','F3 C4 A4','G2 D3 B3','A2 E3 C4']
+    for i in range(16):
+        b=i*4; q=C[i%8].split(); s.chord('oo',b,' '.join(q[1:]),4.3,.20 if i<8 else .26,.8); s.add('bs',b,q[0] if hz(q[0])<120 else up(q[0],-1),4.2,.30,.4)
+        if i>=8: s.chord('str',b,' '.join(q),4.2,.20,.6)
+        [s.add('harp',b+o,q[j] if u==0 else up(q[j]),1.4,v,.7) for o,j,u,v in((.5,0,1,.22),(1.5,2,0,.18),(2.25,1,1,.20),(3.5,2,1,.14))]
+    s.mel('horn',8,'A2:2 D3:3 C3:1 A2:2 | -:8 | A2:2 D3:3 C3:1 G2:2',.42,.8); s.mel('horn',40,'A2:2 D3:3 C3:1 A2:2 | A2:2 F3:3 E3:1 D3:2',.46,.8)
+    s.mel('fl',16,'A4:3 G4:1 | F4:2 E4:2 | D4:4 | -:4 | C5:3 A4:1 | G4:2 A4:2 | E4:4',.30,.7); s.mel('fl',48,'D5:3 C5:1 | A4:2 G4:2 | B4:3 A4:1 | E4:4',.28,.8)
+    [s.add('cel',b,n,3,v,.9) for b,n,v in((3,'A5',.24),(6.5,'E6',.18),(13,'D6',.22),(15,'F6',.16),(29,'E6',.2),(30.5,'B5',.16),(38,'A5',.22),(45.5,'D6',.2),(47,'A6',.12),(61,'E6',.2),(62.5,'C6',.15))]; s.out('z16',.80,5.0)
+def z17(): # the drowned foundry: something in it still keeps time
+    s=Song(76,72,5); C=['D3 A3 F4','D3 A3 E4','G2 D3 Bb3','A2 E3 C4','D3 A3 F4','F2 C3 A3','Bb2 F3 D4','A2 E3 C#4']
+    for i in range(18):
+        b=i*4; q=C[i%8].split() if i<16 else C[(4,7)[i-16]].split()
+        [s.add('pz',b+o,q[j] if u==0 else up(q[j]),1,v*.95,.4) for o,j,u,v in((0,0,0,.42),(1,1,0,.26),(1.5,2,0,.22),(2.5,1,0,.28),(3,0,1,.24),(3.5,2,0,.18))]; s.add('tk',b,50,1,.36,.5); s.add('tk',b+2.5,64,1,.20,.5)
+        if i%2==1: s.add('bell',b+2,q[0],4,.16,.8)
+        if i>=4: s.chord('str',b,' '.join(q[1:]),4.2,.20 if i<12 else .28,.5)
+        if i>=10: s.chord('oo',b,' '.join(q[1:]),4.2,.18,.7); [s.add('sp',b+k*.5,q[k%3],1,.18,.4) for k in range(8)]
+    s.mel('horn',16,'A3:2 D4:3 C4:1 A3:2 | G3:2 Bb3:2 A3:4 | D4:2 F4:3 E4:1 D4:2 | A3:3 C#4:1 E4:4',.44,.6); s.mel('horn',48,'A3:2 D4:3 C4:1 A3:2 | A3:2 F4:3 E4:1 C4:2 | D4:2 Bb3:2 A3:4',.48,.6); s.mel('fl',40,'D5:1.5 E5:.5 F5:2 | E5:1.5 D5:.5 A4:2',.28,.6); s.out('z17',.86,3.6)
+def z18(): # no light at all: a sound, and what comes back of it
+    s=Song(54,48,10); [(s.add('bs',b,n,7.8,.40,.5),s.chord('oo',b,c,7.6,.13,.9)) for b,n,c in((0,'D2','D3 A3'),(8,'D2','C3 A3'),(16,'Bb1','Bb2 F3'),(24,'C2','C3 G3'),(32,'D2','D3 E3'),(40,'A1','A2 E3'))]
+    for b,n,v in((1,'D6',.26),(5,'A5',.22),(10,'E6',.24),(14.5,'C6',.18),(17,'F6',.24),(21,'D6',.18),(26,'G5',.24),(29.5,'E6',.18),(33,'A5',.26),(37,'D6',.2),(41.5,'E6',.22),(45,'B5',.18)): [s.add('cel',b+k*.75,n,2.4,v*(.48**k),.6+.15*k) for k in range(4)]
+    s.mel('horn',20,'A2:2 D3:3 C3:1 A2:2',.26,.9); s.out('z18',.62,6.0)
+def z19(): # night over the mist: the four notes again, and now they are a song
+    s=Song(66,72,6); C=['D3 A3 F#4','D3 A3 E4','G2 D3 B3','A2 E3 C#4','B2 F#3 D4','F#2 C#3 A3','G2 D3 B3','A2 E3 C#4']
+    for i in range(24):
+        b=i*3; q=C[i%8].split(); harpbar(s,b,' '.join(up(x) for x in q),.26,(0,1,2,3,2,1)); s.add('bs',b,q[0] if hz(q[0])<100 else up(q[0],-1),3.1,.36,.3)
+        if i>=8: s.chord('str',b,' '.join(q[1:]),3.2,.24 if i<16 else .34,.6)
+        if i>=16: s.chord('ch',b,' '.join(q[1:]),3.1,.18,.7)
+    s.mel('horn',12,'A3:1 D4:2 | C#4:.75 B3:.25 A3:2 | G3:1 B3:1.5 A3:.5 | E3:3',.40,.7); s.mel('fl',24,'A4:1 D5:2 | C#5:.75 B4:.25 A4:2 | B4:1 D5:1.5 E5:.5 | C#5:3 | F#5:1 D5:2 | C#5:1 A4:2 | B4:1 G4:1 D5:1 | E5:3',.36,.6)
+    s.mel('str',48,'A4:1 D5:2 | F#5:1.5 E5:.5 D5:1 | B4:1 D5:1.5 G5:.5 | E5:3 | D5:1 F#5:2 | A5:1.5 F#5:.5 C#5:1 | D5:1 B4:1 G4:1 | A4:3',.42,.5); [s.add('cel',b,n,3,v,.8) for b,n,v in((5,'F#6',.18),(10,'A6',.12),(35,'A6',.14),(53,'D7',.10),(70,'E6',.16))]; s.out('z19',.86,4.4)
+def undertoneend(): # she has sung, and somebody comes. One beat is a second of the film
+    s=Song(60,40,6,False); s.add('bell',0,'D2',9,1.0,.8); s.add('tk',0,38,1,.9,.6); s.chord('ch',.2,'D3 A3 D4 F#4',8.6,.55,.8); s.chord('str',.2,'D2 A2 D3 A3 F#4',8.8,.50,.6); s.add('bs',.2,'D2',9,.6,.3)
+    s.mel('horn',9.8,'A2:1.4 D3:1.4 E3:1.2 A3:3',.62,.8); s.mel('oh',10,'A2:1.4 D3:1.4 E3:1.2 A3:3',.34,.9); s.add('bs',9.8,'A1',7,.4,.4); [s.add('cel',b,n,3,.2,.9) for b,n in((11.5,'E6'),(13.2,'A5'),(15,'C#6'),(16.4,'E6'))]
+    [(s.chord('str',b,c,l,v,.5),s.chord('ch',b,c,l,v*.7,.7),s.add('bs',b,o,l,v*.9,.3)) for b,c,o,l,v in((17,'D3 A3 F#4','D2',3.8,.36),(20.6,'G2 D3 B3 G4','G1',4.1,.46),(24.6,'D3 A3 F#4 A4','D2',3.1,.62),(27.6,'B2 F#3 D4 A4','B1',3.1,.62),(30.6,'G2 D3 B3 G4','G1',2.6,.66),(33.1,'A2 E3 C#4 E4','A1',2.0,.66),(35,'D2 A2 F#3 D4 A4','D2',4.8,.62))]
+    s.mel('horn',17,'A3:1.2 D4:2.4 | C#4:.9 B3:.3 A3:2.8 | A3:1 D4:2 | F#4:1.5 E4:.5 D4:1 | B3:1 D4:1 G4:.5 | E4:2 | D4:4',.62,.6); s.mel('fl',24.6,'A4:1 D5:2 | F#5:1.5 E5:.5 D5:1 | B4:1 D5:1 G5:.5 | E5:2 | F#5:4',.36,.6); [s.add('harp',17+i*.5,n,1.4,.18+i*.005,.6) for i,n in enumerate('D4 A4 D5 F#5 A5 F#5 D5 G4 B4 D5 G5 B5 G5 D5 B4 D5 A4 D5 F#5 A5 D6 A5 B4 D5 F#5 B5 D6 B5 G4 B4 D5 G5 A4 C#5 E5 A5 D5 F#5 A5 D6 F#6 A6'.split())]; s.add('bell',35,'D3',6,.5,.8); s.out('undertoneend',1.12,4.6)
 if __name__=='__main__': [globals()[a]() for a in sys.argv[1:]]

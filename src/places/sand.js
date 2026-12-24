@@ -1,6 +1,6 @@
 // The Dancing Sand: light and air. Morning, noon, a storm, and the evening after it
 const base = { wind: .8, gale: .12, fogB: .030, mistY: -40, stars: 0 };
-export default { id: 'sand', camp: 'solo', rec: 'sand', name: 'The Dancing Sand', live: true,
+export default { id: 'sand', camp: 'solo', rec: 'sand', name: 'The Dancing Sand', live: true, vista: { p: [-26, 14, -12], look: [40, 1, 7], zone: 32 },
   // no moss here: whatever lies flat has sand on it, and the wind has polished the edges
   surf: 'if(stone){float up=smoothstep(.55,.9,N.y),m=smoothstep(.30,.62,nz.g*.7+texture(uNoise,vP.xz*.11).r*.5-.10+(1.-vG.x)*.30)*up;vec3 sd=mix(vec3(.60,.36,.165),vec3(.80,.55,.29),texture(uNoise,vP.xz*.09).r)*(.86+.28*texture(uNoise,vP.xz*.71).b);vec3 b=pow(A.rgb,vec3(2.2))*(.56+.40*nz.r)*vec3(1.05,.92,.77);alb=mix(b,sd*.86,m*.92);rough=mix(rough,.95,m);}',
   load: () => import('../solo/sandgame.js'),
