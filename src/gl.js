@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 export let NW = 8; // how many waves the shaders know of: a place can ask for more
 // what the place adds to the shaders (see src/places/index.js), filled in by hook() and put in place by mat() in render.js
-export const HOOK = { common: '', surf: '', mine: [] };
-export const fill = s => s.replaceAll('/*NW*/8', NW).replace('/*PLACE_COMMON*/', HOOK.common).replace('/*PLACE_SURF*/', HOOK.surf);
-export function hook(p) { for (const k of HOOK.mine) delete U[k]; const u = p.uniforms ? p.uniforms(THREE) : {}; HOOK.mine = Object.keys(u); Object.assign(U, u); NW = p.waves || 8; HOOK.common = (p.lines ? '#define LINES\n' : '') + (p.common || ''); HOOK.surf = p.surf || ''; const vec = () => Array.from({ length: NW }, () => new THREE.Vector4()); U.uWave.value = vec(); U.uWaveB.value = vec(); U.uFront.value = vec(); U.uShade.value.set(0, 0, 0, 0); U.uAwake.value.fill(0); U.uSong.value.set(1e4, 1e4); U.uDull.value.forEach(v => v.set(0, 0, 0, 0)); U.uPreview.value.set(0, 0, 0, 0); }
+export const HOOK = { common: '', surf: '', lit: '', mine: [] };
+export const fill = s => s.replaceAll('/*NW*/8', NW).replace('/*PLACE_COMMON*/', HOOK.common).replace('/*PLACE_SURF*/', HOOK.surf).replace('/*PLACE_LIT*/', HOOK.lit);
+export function hook(p) { for (const k of HOOK.mine) delete U[k]; const u = p.uniforms ? p.uniforms(THREE) : {}; HOOK.mine = Object.keys(u); Object.assign(U, u); NW = p.waves || 8; HOOK.common = (p.lines ? '#define LINES\n' : '') + (p.common || ''); HOOK.surf = p.surf || ''; HOOK.lit = p.lit || ''; const vec = () => Array.from({ length: NW }, () => new THREE.Vector4()); U.uWave.value = vec(); U.uWaveB.value = vec(); U.uFront.value = vec(); U.uShade.value.set(0, 0, 0, 0); U.uAwake.value.fill(0); U.uSong.value.set(1e4, 1e4); U.uDull.value.forEach(v => v.set(0, 0, 0, 0)); U.uPreview.value.set(0, 0, 0, 0); }
 export const U = {
   uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Vector3() }, uZen: { value: new THREE.Vector3() }, uHor: { value: new THREE.Vector3() }, uHaze: { value: new THREE.Vector3() }, uHazeSun: { value: new THREE.Vector3() }, uGnd: { value: new THREE.Vector3() }, uFog: { value: new THREE.Vector4(.004, .05, -5, 1) },
   uCloud: { value: .5 }, uStars: { value: 0 }, uNoise: { value: null }, uTexA: { value: null }, uTexB: { value: null },
@@ -75,6 +75,7 @@ void main(){
  // contact shadow and landing ring of the hero
  {vec2 h=vP.xz-uHero.xz;float dy=uHero.y-vP.y;if(dy>-.35&&Ng.y>.4){float r=length(h);float fall=exp(-max(dy,0.)*.09);float bl=smoothstep(.62,.05,r)*.75*fall*smoothstep(-.35,-.05,dy);ao*=1.-bl;sh*=1.-bl*(uHero.w>.5?.7:.25);}}
  vec3 sp;vec3 c=lit(alb,N,V,rough,metal,sh,ao,vG.y,sp);
+ /*PLACE_LIT*/
  ${kind === 'echo' ? 'float fr=pow(1.-max(dot(N,V),0.),3.);c+=vec3(1.,.66,.26)*(mask*.9+.05+fr*.22)*(.8+.2*sin(uTime*2.+vP.x));' : ''}
  ${kind === 'hush' ? 'float fr=pow(1.-max(dot(N,V),0.),3.);c+=vec3(.34,.22,.95)*(mask*.55+fr*.25)*(.7+.3*sin(uTime*1.3+vP.x*.7+vP.y));' : ''}
  // reach of the ring you would make by landing now
