@@ -15,6 +15,8 @@ export class DuoGame extends Stage {
   // what the story remembers of having been here
   get seen() { return 'open:' + this.place.id; }
   glow() { const s = this.sim; return s.flags?.great ? 1 : clamp(.06 + s.lit * .13, 0, .8); } heard(e) { } busy() { } wants(k) { return true; } shelter(H) { return false; } // shelter: she holds the scarf over her head
+  // another save than the one this place was made with
+  load(save) { const s = this.sim; this.told_ = new Set(save?.story || []); s.got = new Set(save?.got || []); s.done = new Set(save?.done || []); for (const k of ['deaths', 'rung', 'fallen', 'play']) s[k] = save?.[k] || 0; }
   // who I am, and from which lantern the two of us go on
   as(role, check) { this.sim.setRole(role); this.hg = this.both[role]; this.mg = this.both[other(role)]; this.sim.reset(check || this.sim.check.id); this.mine = {}; this.theirs = {}; this.mg.show(false); this.setAwake(true); this.R.scene.updateMatrixWorld(); this.snapCam(); this.mg.reset(); this.pick = null; }
   event(e) { if (e.mate && e.t !== 'ring') return this.theyDid(e); if (e.t === 'ring') { const self = e.bell?.t === 'restless'; if (self) { this.fx.event(e); this.hear(e); return; } (e.mate ? this.mg : this.hg)?.event({ t: 'strike', h: e.h }); }

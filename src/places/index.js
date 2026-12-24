@@ -1,6 +1,6 @@
 // Every place of the game, in order, as plain data: the bakers, the loader, the saves and the menus read it. What a place does and looks like is in the module that load() brings.
 //  id       names its files: public/w/<id>.json and .bin.gz (baked), public/tex/<id>*.webp (its own textures)
-//  camp     'solo' or 'duet';  rec: the record in the saves that keeps its progress (the places of Duet share one)
+//  camp     'solo' or 'duet';  rec: the record in the saves that keeps its progress (Duet has one for every game with a friend instead, see saves.js)
 //  live     false: it is not in the build, unless one asks for everything (node build.mjs --all)
 //  zones    light and air by zone number. A place has numbers of its own, eight in a row for a map: the shader reads how awake a zone is at number & 7
 //             tower 0-6, belfry 7, organ 8, strings 9, moon 10, rain 11, undertone 16-23, ice 24-31, sand 32-39, canyon 40-47

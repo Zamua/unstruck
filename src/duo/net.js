@@ -13,7 +13,7 @@ export class Line {
   async open(room, host) { this.leave(true); this.on = true; this.host = host; this.set('joining'); if (!room) { let r; try { r = await fetch('/api/rooms', { method: 'POST' }); } catch { r = { ok: false, status: 0 }; } if (!r.ok) { this.on = false; this.set('off'); throw new Error('room ' + r.status); } room = (await r.json()).id; } this.room = room; this.keep(); this.connect(); clearInterval(this.dark); this.dark = setInterval(() => { if (document.hidden) this.tick(1); }, 1000); return room; }
   set(s) { if (this.state !== s) { this.state = s; this.onstate && this.onstate(s); } }
   // where we were, for the next time this page or the app is opened
-  keep() { const m = { room: this.room, host: this.host, role: this.role, at: Date.now() }; jput(sessionStorage, KEY, m); if (inApp()) jput(localStorage, KEY, m); }
+  keep() { const m = { room: this.room, host: this.host, role: this.role, game: this.game, at: Date.now() }; jput(sessionStorage, KEY, m); if (inApp()) jput(localStorage, KEY, m); }
   static recall(min = 30) { const m = jget(sessionStorage, KEY) || (inApp() ? jget(localStorage, KEY) : null); return m && ROOM.test(m.room || '') && Date.now() - m.at < min * 6e4 ? m : null; }
   forget() { jput(sessionStorage, KEY, null); jput(localStorage, KEY, null); }
   leave(quiet) { if (this.on && this.peer) this.raw({ t: 'bye' }); this.on = false; this.gen++; clearInterval(this.beat); clearInterval(this.dark); if (this.ws) try { this.ws.close(); } catch { } this.ws = null; this.unrtc(); const had = this.peer; this.peer = null; this.reset(); this.set('off'); this.room = null; if (!quiet) this.forget(); if (had && this.ongone) this.ongone(); }
@@ -43,5 +43,13 @@ export class Line {
   hear(m) { if (m && typeof m.t === 'string' && this.onmsg) this.onmsg(m); }
   // once a frame, or once a second while the page is hidden and has no frames: a friend who looks at another tab is still there
   tick(dt) { if (!this.on) return; const P = this.peer; if (P && now() - P.seen > 7000) { this.drop(); return; } if (!P) { this.hey += dt; if (this.hey > 2.5 && this.ws?.readyState === 1) { this.hey = 0; this.hello(); } return; } this.again -= dt; this.acc += dt; if (this.acc > (this.direct ? .1 : .08)) { this.acc = 0; this.flush(); } this.idle = (this.idle || 0) + dt; if (this.idle > 1.5) { this.idle = 0; if (!this.st.length) { this.told = -1; this.flush(); } } }
+}
+// Who is waiting where: listens in the rooms of the games on the list without saying a word. Somebody alone in a room says hello every few seconds
+export class Watch {
+  constructor(changed) { this.changed = changed; this.W = new Map(); this.me = jget(sessionStorage, KEY + '.tab'); }
+  has(room) { const w = this.W.get(room); return !!w && now() - w.seen < 7000; }
+  // rooms: the ones to listen in from now on; the others are let go
+  keep(rooms) { for (const [r, w] of this.W) if (!rooms.includes(r)) { this.W.delete(r); w.off = true; try { w.ws && w.ws.close(); } catch { } } const t = now(); for (const r of rooms) { let w = this.W.get(r); if (!w) this.W.set(r, w = { seen: -1e9, next: 0, ping: 0, was: false }); if ((!w.ws || w.ws.readyState > 1) && t > w.next) this.open(r, w, t); if (w.ws?.readyState === 1 && t - w.ping > 20000) { w.ping = t; w.ws.send('{"type":"ping"}'); } const h = this.has(r); if (h !== w.was) { w.was = h; this.changed(r, h); } } }
+  open(room, w, t) { w.next = t + 8000; let ws; try { ws = w.ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/api/rooms/' + room + '/ws'); } catch { return; } ws.onmessage = e => { if (w.off || ws !== w.ws) return; let d; try { d = JSON.parse(e.data); } catch { return; } if (!d || d.un !== TAG || d.f === this.me) return; if (d.t === 'hello') w.seen = now(); else if (d.t === 'bye') w.seen = -1e9; }; ws.onerror = () => { }; }
 }
 export { inApp };
