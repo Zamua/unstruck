@@ -44,7 +44,7 @@ export class Render {
 float dens(vec2 p){vec4 a=texture(uNoise,p*.07+uTime*.0006*uWind.xy),b=texture(uNoise,p*.23+uTime*.0011*uWind.xy);return smoothstep(1.-uCloud,1.35-uCloud*.6,a.r*.62+b.g*.30+texture(uNoise,p*.7).b*.13);}
 void main(){vec3 n=normalize(d);vec3 c=skyBase(n);float s=max(dot(n,uSun),0.);
  float night=uStars;if(night>.01){vec3 q=n*220.;vec3 id=floor(q);vec3 fr=fract(q)-.5;float h=hash(id.xy+id.z*17.3);float st=smoothstep(.988,1.,h)*smoothstep(.42,.0,length(fr))*(.55+.45*sin(uTime*(1.+h*3.)+h*600.));vec3 band=normalize(vec3(.45,.62,-.64));float mw=exp(-sq(dot(n,band)*3.6));vec4 mn=texture(uNoise,n.xz*.9+n.y*.5);float dust=smoothstep(.35,.8,mn.r)*mw;c+=night*smoothstep(-.02,.25,n.y)*(st*vec3(1.5,1.6,1.9)*(1.+2.*mw)+dust*vec3(.16,.17,.26)*.55+mw*mn.g*vec3(.07,.05,.11)*.6);}
- float disk=smoothstep(.99955,.99972,dot(n,uSun));c+=uSunCol*disk*mix(9.,2.2,uStars)*smoothstep(-.01,.03,n.y);
+ float disk=smoothstep(.99955,.99972,dot(n,uSun))*smoothstep(.96,.93,uCloud);c+=uSunCol*disk*mix(9.,2.2,uStars)*smoothstep(-.01,.03,n.y);
  if(n.y>.004){vec2 p=n.xz/(n.y+.10);float dn=dens(p);vec2 l=normalize(uSun.xz)*.55;float sh=dens(p+l)*.7+dens(p+l*2.)*.4;vec3 lt=uSunCol*(.20+.5*pow(s,6.)+1.2*pow(s,40.))*exp(-sh*1.7);vec3 cl=mix(uHor,uZen,.35)*.75+uHazeSun*.12+lt;float a=dn*smoothstep(.004,.16,n.y)*.92;c=mix(c,mix(hazeCol(n),cl,smoothstep(.0,.30,n.y)),a);}
  c=mix(hazeCol(n),c,smoothstep(-.02,.05,n.y));o=vec4(skyAir(c,n),1.);}`, { depthWrite: false, side: THREE.BackSide })); sky.frustumCulled = false; sky.renderOrder = 50; this.scene.add(sky);
     // sea of mist

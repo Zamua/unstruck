@@ -41,7 +41,11 @@ def princ(f,d,v): # a principal: one rank of open pipes and the octave over it, 
         for c,dt in ((0,-1.6),(1,1.6)): o[c]+=a*np.sin(TAU*f*q*2**(dt/1200)*t+R.uniform(0,6))
     w=bp(R.normal(size=n),min(f*2.6,7000),2,.5)*(.05+.35*np.exp(-t*26)); return (o*.5+w)*e*v*.42
 def reed(f,d,v): n=int((d+.3)*SR); x=ens(f,n,3,4,4); return lp(np.stack([bp(c,f*2,.8,.5)+bp(c,900,1.2,.5)+c*.2 for c in x]),2600)*env(n,.05,.25,1,1)*v*.5
-INS=dict(pr=princ,rd=reed,str=strings,sp=spicc,ch=choir,oo=lambda f,d,v:choir(f,d,v,'oo',1.4,2.2),oh=lambda f,d,v:choir(f,d,v,'oh'),harp=harp,bell=bell,cel=cel,horn=horn,fl=flute,bs=bass,pz=pizz,tk=taiko)
+def wood(f,d,v): # a bar of rosewood under a soft mallet
+    n=int(1.4*SR); t=np.arange(n)/SR; x=(np.sin(TAU*f*t)*np.exp(-t*(2.6+f/300))+.24*np.sin(TAU*3.94*f*t+.4)*np.exp(-t*17)+.07*np.sin(TAU*9.2*f*t)*np.exp(-t*36)+lp(R.normal(size=n),1800)*np.exp(-t*120)*.25)*np.minimum(1,t/.0025); p=R.uniform(.34,.66); return np.stack([x*(1-p),x*p])*v*1.1
+def skin(f,d,v): # fingers on a small drum
+    n=int(.9*SR); t=np.arange(n)/SR; ph=TAU*np.cumsum(f*(1+.35*np.exp(-t*30)))/SR; x=np.sin(ph)*np.exp(-t*9)+.4*np.sin(ph*1.59)*np.exp(-t*15)+.18*np.sin(ph*2.3)*np.exp(-t*24)+lp(R.normal(size=n),2600)*np.exp(-t*90)*.5; p=R.uniform(.38,.62); return np.stack([x*(1-p),x*p])*v*.9
+INS=dict(wd=wood,sk=skin,pr=princ,rd=reed,str=strings,sp=spicc,ch=choir,oo=lambda f,d,v:choir(f,d,v,'oo',1.4,2.2),oh=lambda f,d,v:choir(f,d,v,'oh'),harp=harp,bell=bell,cel=cel,horn=horn,fl=flute,bs=bass,pz=pizz,tk=taiko)
 def ir(T=3.4,seed=2): r=np.random.default_rng(seed); n=int(T*SR); t=np.arange(n)/SR; o=np.zeros((2,n)); 
 IRS={}
 def reverb(x,T=3.6,br=5200):
@@ -157,6 +161,23 @@ def z9(): # THE STRINGS: a harp that never quite stops, and slow strings below i
         if i>=8: s.chord('str',b,c,3.2,.19 if i<16 else .28,.55)
     M='C#5:2 A4:1 | F#4:2 A4:1 | C#5:1.5 E5:.5 C#5:1 | B4:3 | A4:2 C#5:1 | F#5:2 E5:1 | D5:1.5 C#5:.5 B4:1 | C#5:3 | F#5:2 A5:1 | G#5:1.5 F#5:.5 E5:1 | E5:1 C#5:1 A4:1 | C#5:3 | D5:1.5 F#5:.5 B5:1 | A5:2 F#5:1 | E5:1 G#5:1 B5:1 | A5:3'
     s.mel('fl',24,' '.join(M.split('|')[:8]),.44,.55); s.mel('str',48,M,.42,.5); s.mel('cel',48,M,.22,.6,12); s.mel('horn',72,' '.join(M.split('|')[8:]),.34,.5,-12); s.out('z9',.86,3.6)
+def z11(): # THE RAIN: it drips on wood in threes and twos, somebody drums along with two fingers, and a flute keeps dry under the eaves
+    s=Song(84,96); C=['D3 A3 F4','Bb2 F3 D4','F3 C4 A4','C3 G3 E4','D3 A3 F4','G2 D3 Bb3','Bb2 F3 D4','A2 E3 C4','D3 A3 F4','F3 C4 A4','G2 D3 Bb3','C3 G3 E4']
+    A=[0,3,6,8,11,14]; T=[1,2,4,5,7,9,10,12,13,15]
+    for i in range(24):
+        c=C[i%12]; b=i*4; q=c.split(); q=q+[up(x) for x in q]; r=q[0] if hz(q[0])<125 else up(q[0],-1); lo=.72 if i<4 or i>=22 else 1
+        for k,j in zip(A,(0,2,1,3,2,4) if i%2==0 else (0,1,2,4,3,2)): s.add('wd',b+k/4,q[j],1,(.60 if k in(0,8) else .44)*lo,.35)
+        if i>=2: # the quick ones in between, high up and hardly there
+            for k in T:
+                if (k*7+i*5)%11<(4 if i<8 else 6): s.add('wd',b+k/4,up(q[(k+i)%3+1]),1,.17*lo,.6)
+        if i>=4: s.add('sk',b,98,1,.50,.25); s.add('sk',b+1.5,147,1,.26,.25); s.add('sk',b+2,110,1,.36,.25); s.add('sk',b+3.25,165,1,.18,.3)
+        if i>=8 and i<22: s.add('sk',b+.75,165,1,.15,.3); s.add('sk',b+2.75,147,1,.22,.3); s.add('sk',b+3.5,147,1,.20,.3)
+        if i%2==0: s.add('bs',b,r,4,.34,.2); s.add('bs',b+4,(lambda x:x if hz(x)<125 else up(x,-1))(C[(i+1)%12].split()[0]),4,.30,.2)
+        if i>=8: s.chord('str',b,c,4.2,.17 if i<12 else .25,.55)
+        if i%4==3: [s.add('cel',b+2+k*.25,n,1,.20-.02*k,.8) for k,n in enumerate(('D6','C6','A5','G5'))]
+    M=['-:1 A4:.5 C5:.5 D5:2 | F5:1.5 D5:.5 C5:1 A4:1 | C5:1 A4:.5 C5:.5 F5:2 | E5:1 D5:.5 C5:.5 G4:2','-:1 A4:.5 C5:.5 D5:1 F5:1 | G5:1.5 F5:.5 D5:2 | F5:1 D5:.5 C5:.5 Bb4:1 D5:1 | C5:1 E5:1 A4:2','A5:1.5 F5:.5 D5:2 | C5:1 F5:.5 G5:.5 A5:2 | Bb5:1 A5:.5 G5:.5 D5:2 | G5:1 E5:.5 D5:.5 C5:2']
+    s.mel('fl',16,M[1],.36,.6); s.mel('fl',32,M[2],.42,.55); s.mel('fl',48,M[0],.46,.55); s.mel('fl',64,M[1],.46,.55); s.mel('fl',80,M[2].rsplit('|',1)[0],.40,.6)
+    s.mel('wd',48,M[0],.34,.5,12); s.mel('wd',64,M[1],.34,.5,12); s.mel('oo',48,'F4:4 | F4:4 | A4:4 | G4:4 | F4:4 | G4:4 | F4:4 | E4:4',.20,.7); s.mel('horn',80,'D4:3 F4:1 | A4:3 F4:1 | G4:2 Bb4:2 | G4:4',.24,.6); s.out('z11',.80,3.0)
 def z10(): # THE MOON: a lullaby that is not in a hurry
     s=Song(54,48); CA=['Bb2 F3 D4','Eb3 Bb3 G4','Bb2 F3 D4','F2 C3 A3','G2 D3 Bb3','Eb3 Bb3 G4','F2 C3 A3','Bb2 F3 D4']
     for i in range(16):

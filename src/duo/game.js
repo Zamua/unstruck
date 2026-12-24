@@ -14,7 +14,7 @@ export class DuoGame extends Stage {
   get zone() { return +Object.keys(this.R.place.zones)[0]; } zoneNow() { return this.zone; } save() { return { ...this.sim.save(), story: [...this.told_] }; }
   // what the story remembers of having been here
   get seen() { return 'open:' + this.place.id; }
-  glow() { const s = this.sim; return s.flags?.great ? 1 : clamp(.06 + s.lit * .13, 0, .8); } heard(e) { } busy() { } wants(k) { return true; }
+  glow() { const s = this.sim; return s.flags?.great ? 1 : clamp(.06 + s.lit * .13, 0, .8); } heard(e) { } busy() { } wants(k) { return true; } shelter(H) { return false; } // shelter: she holds the scarf over her head
   // who I am, and from which lantern the two of us go on
   as(role, check) { this.sim.setRole(role); this.hg = this.both[role]; this.mg = this.both[other(role)]; this.sim.reset(check || this.sim.check.id); this.mine = {}; this.theirs = {}; this.mg.show(false); this.setAwake(true); this.R.scene.updateMatrixWorld(); this.snapCam(); this.mg.reset(); this.pick = null; }
   event(e) { if (e.mate && e.t !== 'ring') return this.theyDid(e); if (e.t === 'ring') { const self = e.bell?.t === 'restless'; if (self) { this.fx.event(e); this.hear(e); return; } (e.mate ? this.mg : this.hg)?.event({ t: 'strike', h: e.h }); }
@@ -28,6 +28,7 @@ export class DuoGame extends Stage {
   // --- every frame
   act(sdt, dt) { const I = this.I, s = this.sim; if (this.scene) this.scene(dt, I); else if (!this.cine && I.knock && !s.dead) s.knock(); }
   after(dt) { const s = this.sim, M = this.stood ? this.stood[s.loud ? 'quiet' : 'loud'] : s.mate, q = this.theirs, w = U.uWind.value; if (this.stood ? !M.away : s.mate.here) { if (!this.stood) { const d = s.mate.dead; this.mg.show(!d); if (q.fresh) { this.mg.reset(); q.fresh--; } if (d) q.fresh = 2; } else this.mg.show(!this.hideBoth); this.mg.update(dt, M, { wind: v(w.x * w.z * 3, 0, w.y * w.z * 3), look: this.eyes(M, this.stood ? this.stood[s.role] : s.hero, q, dt), onKnock: () => this.snd.knock(true), ...this.hold(M, s.mate.quiet, q, dt) }); this.theirSteps(M); } else this.mg.show(false);
+    { const see = !this.stood && s.mate.here && !this.cine && !this.scene && !this.cineLock ? 1 : 0; this.veil = (this.veil || 0) + (see - (this.veil || 0)) * Math.min(1, dt * 5); U.uMate.value.set(s.mate.pos.x, s.mate.pos.y + .9, s.mate.pos.z, this.veil < .02 ? 0 : this.veil); }
     if (this.called > 0) this.called -= dt; this.fx.update(dt); this.snd.update(dt); this.mark(dt); }
   theirSteps(M) { const sp = Math.hypot(M.vel.x, M.vel.z); if (M.state === 'ground' && sp > .6) { const f = Math.floor(this.mg.ph * 2); if (f !== this.mf) { this.mf = f; this.snd.step(true, sp / 5.8); } } }
   pose(dt) { const s = this.sim, H = this.body || s.hero; if (this.stood && this.hideBoth) this.hg.show(false); return { onKnock: () => this.snd.knock(false), ...this.hold(H, s.hero.quiet, this.mine, dt) }; }
@@ -37,7 +38,7 @@ export class DuoGame extends Stage {
   // what the hands are busy with
   hold(H, wool, q, dt) { const s = this.sim, o = { bare: false }, fx = Math.sin(H.yaw), fz = Math.cos(H.yaw), side = (k, r) => v(fz * k * r, 0, -fx * k * r); if (this.stood) { if (this.stood.sit) o.sit = 1; if (!wool) return o; o.sail = 0; return o; }
     if (!wool) { const x = this.busy(H, wool, o, side); if (x) o.hands = x; }
-    if (wool) { const vf = H.vel.x * fx + H.vel.z * fz, dy = turn(q.yaw ?? H.yaw, H.yaw) / Math.max(dt, .004); q.yaw = H.yaw; q.lean = damp(q.lean || 0, clamp(-dy * .07, -.3, .3), 6, dt); q.sail = damp(q.sail || 0, H.sail ? 1 : 0, H.sail ? 15 : 11, dt); o.sail = q.sail; o.tilt = { x: clamp(vf / 6.4, -1, 1) * .15, z: q.lean }; o.dip = 0; o.bare = !!s.tie;
+    if (wool) { const vf = H.vel.x * fx + H.vel.z * fz, dy = turn(q.yaw ?? H.yaw, H.yaw) / Math.max(dt, .004); q.yaw = H.yaw; q.lean = damp(q.lean || 0, clamp(-dy * .07, -.3, .3), 6, dt); { const over = !H.sail && this.shelter(H) ? 1 : 0; q.over = damp(q.over || 0, over, 9, dt); q.sail = damp(q.sail || 0, H.sail || over ? 1 : 0, H.sail ? 15 : 11, dt); o.over = q.over; } o.sail = q.sail; o.tilt = { x: clamp(vf / 6.4, -1, 1) * .15, z: q.lean }; o.dip = 0; o.bare = !!s.tie;
       const b = s.handbells.find(b => b.where === 'held'), c = s.cloths.find(c => c.id === s.tie && c.k < 1); let L = null, R = null;
       if (b && b.A && H.state !== 'hang' && H.state !== 'climb' && !(q.sail > .3)) { R = b.A.clone().add(v(0, .02, 0)).add(side(1, .02)); if ((b.lean || 0) > .3) L = b.A.clone().add(v(0, .09, 0)).add(side(-1, .02)); }
       { const x = this.busy(H, wool, o, side); if (x) { L = x.L || L; R = x.R || R; } }
