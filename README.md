@@ -2,8 +2,6 @@
 
 A 3D jumping puzzle game for the browser, on laptop and phone. It has a campaign for one and Duet, a campaign for two over the internet.
 
-Play: https://jt85bzew.hostthis.dev
-
 `DESIGN.md` holds the design, the code map and **every spoiler**.
 
 ## Build
