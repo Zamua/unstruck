@@ -48,11 +48,11 @@ export function route(k) {
 function glacier(k) { k.zone = 25; k.ent({ t: 'water', p: [0, 0, 0], min: [-60, -40, 228], max: [60, 18, 276], kill: -9 });
   serac(k, .5, 4.6, 232.6, 12, 26, 13, { m: [BLUE, SNOW], yaw: 0, lx: 0, lz: 0, taper: .98, twist: 0, level: 1 }); lantern(k, 2.6, 4.6, 232, 'i5', 0);
   // 6: chimes of ice
-  sheet(k, 's12', floe(-4.4, 238.9, 4.6, 246.6, { a: .3, keep: ['s'] }), { y: 4.6, kind: 'thick', th: .8, R: 11, T: 13, pitch: 57 }); chime(k, -3.4, 12, 249.4, 9.5, 'a0', 12);
+  sheet(k, 's12', floe(-4.4, 238.9, 4.6, 246.6, { a: .3, keep: ['s'] }), { y: 4.6, kind: 'thick', th: .8, R: 13, T: 13, pitch: 57 }); chime(k, -8, 11.5, 247, 11.5, 'a0', 12);
   [[-2.6, 6.2, 248.9], [-4.0, 7.9, 252.2], [-2.0, 9.7, 255.2]].forEach(p => echo(k, ...p, 2.6, 2.6)); serac(k, 2.4, 11.4, 259.8, 7, 34, 7, { yaw: .2, lx: 0, lz: 0, taper: .96, twist: 0, level: 1 });
   // 7: step off, don't leap. A bridge one hard landing thick, over nothing
   sheet(k, 's13', floe(.6, 264, 4.2, 276, { a: .25, s: 2, keep: ['s', 'n'] }), { y: 8.6, R: 8, T: 11, heal: 14, pitch: 64 }); k.ent({ t: 'water', p: [0, 0, 0], min: [-60, -60, 262.6], max: [60, 60, 280], kill: 2 });
-  serac(k, 2.4, 8.6, 280, 8, 34, 8, { yaw: -.1, lx: 0, lz: 0, taper: .97, twist: 0, level: 1 }); sheet(k, 's14', [[-7.4, 278], [-7.8, 281], [-7, 284], [-4, 284.4], [-1.7, 283.8], [-1.7, 277.6], [-4.4, 277.2]], { y: 8.6, R: 10.5, T: 13, th: .5, kind: 'thick', pitch: 62 }); chime(k, -4.4, 15.4, 287.4, 9.5, 'a1', 14);
+  serac(k, 2.4, 8.6, 280, 8, 34, 8, { yaw: -.1, lx: 0, lz: 0, taper: .97, twist: 0, level: 1 }); sheet(k, 's14', [[-7.4, 278], [-7.8, 281], [-7, 284], [-4, 284.4], [-1.7, 283.8], [-1.7, 277.6], [-4.4, 277.2]], { y: 8.6, R: 12, T: 13, th: .5, kind: 'thick', pitch: 62 }); chime(k, -9, 14.6, 286.4, 12.4, 'a1', 14);
   [[-3.6, 10.3, 286.6], [-1.2, 12, 289.4], [-3.4, 13.8, 292], [-.6, 15.6, 294]].forEach(p => echo(k, ...p, 2.4, 2.4));
   // 8: something under the lid
   k.push(0, 0, 306); for (const [x, z, sx, sz] of [[0, -6.6, 18, 7], [-5.6, 3, 7, 12.4], [3, 7.4, 10.4, 5.6], [8.3, 0, 3.4, 9.2], [1.7, 1, 7.6, 1.6]]) k.box(x, 17.4, z, sx, 60, sz, { m: [BLUE, SNOW], sub: 2.6, b: .3, n: .16 }); lantern(k, -3.4, 17.4, -6.6, 'i6', 0);
