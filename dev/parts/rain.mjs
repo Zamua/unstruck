@@ -44,4 +44,7 @@ const L5 = [function* (h) { yield* h.go(223, 1, .3); yield* h.until(s => H(s.mat
     yield* h.until(near(12.4), 40); yield* h.for(.25); yield* h.jump(...at(12.4, 11)); yield* along(14.8); yield* h.until(s => ang(s) > 14.4 && ground(s), 20); yield* h.jump(...at(16, 10.5)); yield* h.until(s => ang(s) > 17 && ground(s), 30); yield* h.for(.3); yield* h.jump(...at(17.3, 11)); yield* along(19.9); yield* h.until(s => ang(s) > 19.5 && ground(s), 20); yield* h.for(.2); yield* h.jump(...at(21.2, 9.2), { run: .1 }); yield* h.go(...at(21.2, 5.4), .3); yield* h.go(C[0] - 3, -4.4, .4); yield* h.go(C[0], -4.4, .3); yield* h.until(s => s.opened > 7.6, 60); yield* h.go(C[0] + 5.6, -.6, .3); for (let i = 0; i < 6; i++) yield* h.go(C[0] + 8.2 + 2.5 * i, -.3, .5); yield* h.go(C[0] + 26.4, -4, .4); yield* wait(h, 'h5'); }];
 test('5 round the pole', 'h4', p => p.run(...L5, 150), p => lit('h5')(p) && p.S.every(s => s.flags.end));
 test('5 one ribbon is not enough', 'h4', p => p.run(function* (h) { h.h.put(237.2, 34.4, 4.4, 0); yield* h.for(4); }, function* (h) { yield* h.for(4); }), p => !p.S[0].flags.open && p.S[0].byId.QR.down);
+
+// the same, one part at a time, for two real pages: dev/duolive.js
+export function* steps(p) { for (const [i, l] of [L1, L2, L3, L4, L5].entries()) { p.run(...l, 200); yield ['part ' + (i + 1), () => lit('h' + (i + 1))(p)]; } }
 export const whole = (p, say) => [L1, L2, L3, L4, L5].forEach((l, i) => { p.run(...l, 200); say(i + 1); p.wait(.4); });

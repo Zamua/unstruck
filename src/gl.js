@@ -62,6 +62,7 @@ void main(){
  vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 Ng=normalize(vN);
  float wob=(texture(uNoise,vP.xz*.21+vP.y*.13).a-.5)*.5;vec2 S=sound(vP+vec3(wob));
  ${kind === 'echo' ? 'if(S.x<.5&&peace(vP)<.5)discard;' : kind === 'hush' ? 'S=max(S,dull(vP+vec3(wob)));if(S.x>.5&&peace(vP)<.5)discard;' : ''}
+ ${kind === 'solid' ? '' : `{vec3 b=uHero.xyz+vec3(0.,.9,0.)-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(1.8,.6,dist);if(L<14.&&t<L-.8)k=max(k,smoothstep(.85,.4,length(q-b*(t/L))));if(k>.01&&k>.02+.98*fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;}`} // the view never sticks inside a slab, and never loses the hero behind one
  vec4 A,B;vec3 N;
  if(vL==2.){vec3 w=pow(abs(Ng),vec3(5.));w/=w.x+w.y+w.z;vec3 q=vP/7.;vec4 ax=texture(uTexA,vec3(q.zy,2.)),ay=texture(uTexA,vec3(q.xz,2.)),az=texture(uTexA,vec3(q.xy,2.));vec4 bx=texture(uTexB,vec3(q.zy,2.)),by=texture(uTexB,vec3(q.xz,2.)),bz=texture(uTexB,vec3(q.xy,2.));A=ax*w.x+ay*w.y+az*w.z;B=bx*w.x+by*w.y+bz*w.z;vec3 nx=vec3(0.,bx.y*2.-1.,bx.x*2.-1.),ny=vec3(by.x*2.-1.,0.,by.y*2.-1.),nz=vec3(bz.x*2.-1.,bz.y*2.-1.,0.);N=normalize(Ng+(nx*w.x+ny*w.y+nz*w.z)*1.2);}
  else{A=texture(uTexA,vec3(vUv,vL));B=texture(uTexB,vec3(vUv,vL));
