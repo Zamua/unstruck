@@ -1,5 +1,5 @@
 // THE ORGAN. Keys as wide as a road, pipes as tall as towers. Weight against wind.
-import { Vector3 } from 'three'; import { noise, rngOf } from '../kit.js'; import { lantern, echo, hush, PI } from '../build.js'; import { TIN, IVORY, pipe, horn, keyRow, casing, trunk, chest, tread, padBed, bracket, mill, cosyFrame } from './organparts.js';
+import { Vector3 } from 'three'; import { noise, rngOf } from '../kit.js'; import { lantern, echo, hush, PI } from '../build.js'; import { TIN, IVORY, pipe, horn, keyRow, casing, trunk, chest, tread, padBed, bracket, mill, cosyFrame } from './organparts.js'; import { farHarp } from './harpparts.js';
 export function build(k) {
   const D = 90, wood = { m: 9, b: .14, sub: 3, n: .05 };
   const deck = (x0, x1, y, z0, z1, o = {}) => casing(k, x0, x1, y, z0, z1, { d: D, ...o });
@@ -36,7 +36,7 @@ export function build(k) {
   H('ha', .95, 29.3, 0); B(1.62, 37, 1); H('hb', 2.26, 38.4, 1); B(3.02, 46, 2); H('hc', 3.70, 47.4, 2); B(4.42, 55, 3); { const [x, z] = P(.5, 7.6); k.ent({ t: 'hook', n: 0, p: [x, 28, z], r: 1.5 }); }
   // the rim, where it all comes out
   k.lathe(G[0], top, G[2], [[r + .1, -1.2], [r + 3.0, -.7], [r + 3.2, -.55], [r + 3.2, -.08], [r + 3.1, 0]], { seg: 72, m: 5, uvs: .5, cseg: 28 }); k.lathe(G[0], top, G[2], [[r + 3.1, 0], [r + 1.4, .02], [r - .25, .02], [r - .3, -.3]], { seg: 72, m: 3, cseg: 28 }); lantern(k, G[0], top, G[2] - r - 1.6, 'e5', PI / 2); k.ent({ t: 'seat', id: 'e1s', p: [G[0] + r + 3.0, top, G[2]], yaw: PI / 2 });
-  front(k);
+  front(k); farHarp(k, 505, -24, 4, 165, -PI / 2 + .32); // where they look, once they sit up there
 }
 // what stands behind it all: the front of the organ, and pipes as far as one can see
 function front(k) { const R = rngOf(77); k.box(104, 5.4, -40, 270, 3, 9, { m: 9, b: .3, sub: 6, col: false }); k.cornice(104, 5.4, -40, 270, 9, { s: 1.1, m: 9, sub: 8, col: false }); k.box(104, 2.4, -40, 264, 90, 7.4, { m: 9, b: .3, sub: 8, col: false }); k.box(104, 4.6, -35.3, 270, 1.3, .5, { m: 5, sub: 6, b: .05, uvs: .6, col: false });

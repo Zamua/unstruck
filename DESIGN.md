@@ -10,6 +10,21 @@ Story, wordless, in murals: the Ringers cast the bell; a small figure hung insid
 **Twist:** you are the bell's clapper. The last act is to step off the summit and fall the whole tower you climbed, through the crown of the great bell, and strike it. The wave wakes the world. Credits: you hang in the bell and swing it yourself.
 Secrets: 12 handbells, which hang on your cape hem and jingle; each adds a note to the ending. A white bird perches where you need to go next (the only hint system).
 
+# PLACES: how the game holds more than one map
+
+One page, one renderer, one place at a time. `src/places/index.js` lists every place in order and explains every field; `src/places/<id>.js` is plain data (light, music, textures, shader hooks, save record). Going somewhere else: `go(id)` in `src/main.js` (tests: `__ui.go('sand')`, `__ui.play('sand')`; address: `?place=sand`) fetches the new place, wipes the old one off the graphics card (`R.wipe()`), sets the shader hooks and textures (`R.enter()`), and makes a new game object with `make()` of the place's module. Sound, mouse, saves and, in Duet, the line to the friend stay.
+
+To add a place `sand`:
+1. `src/places/sand.js` (data, `live: false` until it may go out) and a line in `index.js`. `live: false` keeps it out of `node build.mjs`; `node build.mjs --all` takes everything. In both cases the tests see it.
+2. `bake/places/sand.js` exports `build(k)` with the kit of `bake/kit.js`. `node bake/bake.mjs --place=sand` writes `public/w/sand.json` and `.bin.gz`. `--nolight` (seconds) for rules and layout, `--fast` for a rough light, `--ents` for things only.
+3. Own textures: `bake/slots/sand.py` draws up to three layers (13, 14, 15; see `bake/slots/moon.py`), `python3 bake/pack.py sand` packs them.
+4. Its game: a module with `export const make = o => new Sand(o)`, `class Sand extends Stage` (`src/game.js`; the comment on top lists what a place may say: act, after, told, pose, zoneNow, glow, opening, titleShot, card, tally, chapters, theEnd, goto). `src/tower.js` is the example. Rules: `class SandSim extends Sim`; `static Hero` for a hero that moves differently; `sim.hero.grip = gnd => [factor, topSpeed]` for ice or sand.
+5. Shader: `common` and `uniforms` for own GLSL, `surf` for the surface (after `alb, rough, metal, mask, N` are known), `lines: true` for sounds along strings or in beams (`w.to` on a wave), `waves: 12` for more than eight sounds at once.
+6. Music: `loop: ['z32', seconds, gain]` in a zone plays `public/snd/z32.mp3`. `node build.mjs` leaves loops of places that are not live out.
+7. Tests without a browser: `World` in `dev/duonode.mjs` loads any baked place. In the browser: `dev/play.mjs <scenario> 640x360 place=sand`, `dev/shot.mjs "place=sand&c=x,y,z&l=x,y,z::out.jpg::960x540"` (own bundle and server: `dev/serve.mjs`). `dev/s/swap.mjs` goes back and forth and watches the graphics memory.
+
+`node build.mjs`: code in `dist/v-<build>/` (a piece per place), heavy files in `dist/a/<hash>.<ext>`, so an unchanged map is not fetched again after an update.
+
 # DUET (the campaign for two, online)
 Clap (bronze, loud: every landing makes sound, plunges) and Hush (blue wool, round bobble hat, silent: glides under a scarf, stills what it touches). Gold stones stand only inside sound, dark ones only outside it, so one's ground is the other's gap. Every puzzle must make sense physically and as sound. No fail for the pair: one falls, only that one goes back; a lantern lights when both stand at it.
 First place, the BELFRY (lanterns d0 to d6): 1 ring and run; 2 the restless bell (Hush holds it still until a stake stops its hammer); 3 carry the bell (Hush holds a hand bell, only Clap can ring it); 4 the lift; 5 catch me (scarf tied as a hammock); 6 the great bell and the golden stair, then the two sit on the edge and look at the organ, the next place.
@@ -28,21 +43,6 @@ Red belongs to Clap, blue to Hush: flags and inlays say who a thing is for.
 ## 2 THE ORGAN (e0 to e5, zone 8): weight against wind
 Wind comes from a chest. A chest is filled by treading a bellows (only Clap is heavy enough) and spent by an open pipe. The stone on top of the chest shows how much is left. Keys open pipes: big red ones need weight, small blue ones a light foot. A HORN blows out at its top: it sings, and lifts an open scarf. A FLUTE sings from its mouth: gold stands round it. Stop its top and it sings an octave lower, which carries much farther (true of real pipes): Hush is the lid.
 1 hold the key (each holds one for the other); 2 the bellows (fill, then spend); 3 the lid (big sound makes far steps AND a gold gate: lid on, off, on); 4 leapfrog up the front, wind from a mill; 5 the great pipe wears a knitted cosy in Hush's own blue: she takes the loose end and flies round it on three horns that Clap plays, and it unravels; then both stand on the disc inside, Clap stamps, and the wind carries them up the pipe and out at the top. They sit on its rim and look at the strings in the low sun.
-## PLACES: how the game holds more than one map
-
-One page, one renderer, one place at a time. `src/places/index.js` lists every place in order and explains every field; `src/places/<id>.js` is plain data (light, music, textures, shader hooks, save record). Going somewhere else: `go(id)` in `src/main.js` (tests: `__ui.go('sand')`, `__ui.play('sand')`; address: `?place=sand`) fetches the new place, wipes the old one off the graphics card (`R.wipe()`), sets the shader hooks and textures (`R.enter()`), and makes a new game object with `make()` of the place's module. Sound, mouse, saves and, in Duet, the line to the friend stay.
-
-To add a place `sand`:
-1. `src/places/sand.js` (data, `live: false` until it may go out) and a line in `index.js`. `live: false` keeps it out of `node build.mjs`; `node build.mjs --all` takes everything. In both cases the tests see it.
-2. `bake/places/sand.js` exports `build(k)` with the kit of `bake/kit.js`. `node bake/bake.mjs --place=sand` writes `public/w/sand.json` and `.bin.gz`. `--nolight` (seconds) for rules and layout, `--fast` for a rough light, `--ents` for things only.
-3. Own textures: `bake/slots/sand.py` draws up to three layers (13, 14, 15; see `bake/slots/moon.py`), `python3 bake/pack.py sand` packs them.
-4. Its game: a module with `export const make = o => new Sand(o)`, `class Sand extends Stage` (`src/game.js`; the comment on top lists what a place may say: act, after, told, pose, zoneNow, glow, opening, titleShot, card, tally, chapters, theEnd, goto). `src/tower.js` is the example. Rules: `class SandSim extends Sim`; `static Hero` for a hero that moves differently; `sim.hero.grip = gnd => [factor, topSpeed]` for ice or sand.
-5. Shader: `common` and `uniforms` for own GLSL, `surf` for the surface (after `alb, rough, metal, mask, N` are known), `lines: true` for sounds along strings or in beams (`w.to` on a wave), `waves: 12` for more than eight sounds at once.
-6. Music: `loop: ['z32', seconds, gain]` in a zone plays `public/snd/z32.mp3`. `node build.mjs` leaves loops of places that are not live out.
-7. Tests without a browser: `World` in `dev/duonode.mjs` loads any baked place. In the browser: `dev/play.mjs <scenario> 640x360 place=sand`, `dev/shot.mjs "place=sand&c=x,y,z&l=x,y,z::out.jpg::960x540"` (own bundle and server: `dev/serve.mjs`). `dev/s/swap.mjs` goes back and forth and watches the graphics memory.
-
-`node build.mjs`: code in `dist/v-<build>/` (a piece per place), heavy files in `dist/a/<hash>.<ext>`, so an unchanged map is not fetched again after an update.
-
 ## 3 THE STRINGS (f0 to f5, zone 9): a string is a road, a voice and a sling
 You can walk along a string. Clap's landing plucks it: it sings along its whole length, and the wave tosses whoever stands on it (Hush is light and flies). Hush's touch stills it, except on a ribbon: ribbons mark a half, a third, where a string can be touched and sings on, higher (harmonics). A string of that length elsewhere answers by itself (resonance).
 1 the toss; 2 still places; 3 the long slide (side by side; no way to lose, only to clatter); 4 the sling (Hush turns it, Clap leans back into the string and jumps; stamp to drop); 5 up the great harp.

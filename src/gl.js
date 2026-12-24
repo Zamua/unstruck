@@ -67,6 +67,7 @@ void main(){
  if(stone){alb*=.80+.42*nz.r;alb*=mix(vec3(1.),vec3(.96,.93,.86),nz.g);alb*=1.+(vG.w-.5)*.22;float wall=1.-abs(Ng.y);float streak=smoothstep(.5,.85,nz2.r+.25*nz.b)*wall;alb*=1.-.42*streak;
   alb*=1.04;float up=smoothstep(.55,.9,N.y);float mo=smoothstep(.42,.72,nz.g*.75+texture(uNoise,vP.xz*.11).r*.45-.12+(1.-vG.x)*.22)*up;vec4 gA=texture(uTexA,vec3(vP.xz*.2,7.));vec3 g=pow(gA.rgb,vec3(2.2))*(vZ==4?vec3(.5,.7,.9):vZ==3?vec3(1.35,.85,.45):vec3(1.));alb=mix(alb,g,mo*.8);rough=mix(rough,.95,mo);
   float wet=smoothstep(uFog.z+13.,uFog.z+3.,vP.y);alb*=1.-.45*wet;rough=mix(rough,.45,wet*.6);}
+ if(vG.w>1.5){alb=(vG.w<2.5?vec3(.50,.036,.020):vG.w<3.5?vec3(.026,.110,.46):vec3(.72,.66,.54))*(.40+1.15*luma(alb));metal=0.;rough=clamp(rough,.3,.55);}
  /*PLACE_SURF*/
  float awake=uAwake[vZ&7];float alive=max(awake,S.x);
  vec3 mut=mix(vec3(luma(alb)),alb,.55)*vec3(.90,.97,1.06);alb=mix(mut,alb*1.04,alive);

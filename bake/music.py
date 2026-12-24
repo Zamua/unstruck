@@ -34,7 +34,14 @@ def bass(f,d,v): n=int((d+.6)*SR); t=np.arange(n)/SR; x=np.sin(TAU*f*t)+.4*np.si
 def pizz(f,d,v): n=int(.9*SR); t=np.arange(n)/SR; x=(np.sin(TAU*f*t)+.5*np.sin(TAU*2*f*t)*np.exp(-t*8)+.25*np.sin(TAU*3*f*t)*np.exp(-t*14))*np.exp(-t*6)*np.minimum(1,t/.004); return np.stack([x*.75,x*.75])*v*.6
 def taiko(f,d,v): n=int(1.6*SR); t=np.arange(n)/SR; ph=TAU*np.cumsum(f*(1+1.5*np.exp(-t*34)))/SR; x=np.sin(ph)*np.exp(-t*4.4)+.45*np.sin(ph*1.59)*np.exp(-t*9)+lp(R.normal(size=n),1800)*np.exp(-t*42)*1.0; p=R.uniform(.4,.6); return np.stack([x*(1-p),x*p])*1.7*np.minimum(1,t/.0015)*v*.75
 def gliss(f,d,v): n=int(d*SR); x=ens(f,n,8,30,30,20); t=np.linspace(0,1,n); return lp(x,2600)*(t**2)*v*.3
-INS=dict(str=strings,sp=spicc,ch=choir,oo=lambda f,d,v:choir(f,d,v,'oo',1.4,2.2),oh=lambda f,d,v:choir(f,d,v,'oh'),harp=harp,bell=bell,cel=cel,horn=horn,fl=flute,bs=bass,pz=pizz,tk=taiko)
+def princ(f,d,v): # a principal: one rank of open pipes and the octave over it, with the breath before the tone
+    n=int((d+.5)*SR); t=np.arange(n)/SR; e=env(n,.10,.45,1,1.1); o=np.zeros((2,n))
+    for q,a in ((1,1),(2,.42),(3,.16),(4,.20),(6,.05),(8,.05)):
+        if f*q>9000: continue
+        for c,dt in ((0,-1.6),(1,1.6)): o[c]+=a*np.sin(TAU*f*q*2**(dt/1200)*t+R.uniform(0,6))
+    w=bp(R.normal(size=n),min(f*2.6,7000),2,.5)*(.05+.35*np.exp(-t*26)); return (o*.5+w)*e*v*.42
+def reed(f,d,v): n=int((d+.3)*SR); x=ens(f,n,3,4,4); return lp(np.stack([bp(c,f*2,.8,.5)+bp(c,900,1.2,.5)+c*.2 for c in x]),2600)*env(n,.05,.25,1,1)*v*.5
+INS=dict(pr=princ,rd=reed,str=strings,sp=spicc,ch=choir,oo=lambda f,d,v:choir(f,d,v,'oo',1.4,2.2),oh=lambda f,d,v:choir(f,d,v,'oh'),harp=harp,bell=bell,cel=cel,horn=horn,fl=flute,bs=bass,pz=pizz,tk=taiko)
 def ir(T=3.4,seed=2): r=np.random.default_rng(seed); n=int(T*SR); t=np.arange(n)/SR; o=np.zeros((2,n)); 
 IRS={}
 def reverb(x,T=3.6,br=5200):
@@ -131,6 +138,34 @@ def lift():
     s=Song(90,24,5,False)
     for i in range(8): c=CH[8+i]; b=i*3; q=c.split(); v=.4+i*.05; s.chord('str',b,c+' '+up(q[0]),3.1,v,.45); harpbar(s,b,' '.join(up(x) for x in q),.5,(0,1,2,3,4,3)); s.add('bs',b,q[0] if hz(q[0])<100 else up(q[0],-1),3,.5,.2); s.add('tk',b,52,1,.4+.04*i,.4); i>1 and s.chord('ch',b,' '.join(q[1:]),3.1,.2+i*.05,.6)
     s.mel('horn',0,B,.72,.45); s.mel('str',0,B,.55,.5,12); s.chord('str',24,'D3 A3 D4 F#4 A4',3,.5,.6); s.out('lift',1.25,3.6)
+def z8(): # THE ORGAN: long breaths in three, and a small tune that somebody whistles on the bench
+    s=Song(84,96); C8=['D3 A3 F4','D3 Bb3 G4','C3 G3 E4','F3 C4 A4','Bb2 F3 D4','G2 D3 Bb3','A2 E3 C4','D3 A3 F4','D3 A3 F4','F3 C4 A4','G2 D3 Bb3','C3 G3 E4','F3 C4 A4','Bb2 F3 D4','A2 E3 C4','D3 A3 D4']
+    for i in range(32):
+        c=C8[i%16]; b=i*3; q=c.split(); r=q[0] if hz(q[0])<125 else up(q[0],-1); full=8<=i<30
+        s.chord('pr',b,c,3.05,.20 if not full else .27,.55); s.add('pr',b,r,3.05,.30,.4)
+        if i>=16: s.chord('oo',b,' '.join(q[1:]),3.1,.17,.65)
+        for k,(j,o) in enumerate(((0,1),(1,1),(2,1),(1,1),(2,1),(1,1))): s.add('cel',b+k*.5,up(q[j],o),.5,(.20 if k==0 else .11)*(1.2 if full else .8),.6)
+        if full and i%2==0: s.add('pz',b,r,1,.42,.2); s.add('pz',b+4.0,q[1],1,.2,.2)
+    M='A4:2 D5:1 | Bb4:1.5 A4:.5 G4:1 | E4:1 G4:1 C5:1 | A4:3 | D5:2 F5:1 | D5:1.5 C5:.5 Bb4:1 | A4:1 C5:1 E5:1 | D5:3 | F5:2 D5:1 | C5:1.5 A4:.5 F4:1 | G4:1 Bb4:1 D5:1 | E5:3 | F5:1.5 E5:.5 C5:1 | D5:1 Bb4:1 F4:1 | E4:1 A4:1 C5:1 | D5:3'
+    s.mel('fl',24,' '.join(M.split('|')[:8]),.50,.6); s.mel('fl',48,M,.54,.55); s.mel('rd',48,M,.24,.55,-12); s.mel('cel',72,' '.join(M.split('|')[8:]),.32,.6,12); s.mel('horn',72,'A3:3 | A3:3 | Bb3:3 | C4:3 | A3:3 | D4:3 | C4:3 | A3:3',.26,.5); s.out('z8',.84,4.2)
+def z9(): # THE STRINGS: a harp that never quite stops, and slow strings below it
+    s=Song(76,96); C9=['F#3 C#4 A4','D3 A3 F#4','A2 E3 C#4','E3 B3 G#4','F#3 C#4 A4','D3 A3 F#4','B2 F#3 D4','C#3 G#3 E4','D3 A3 F#4','E3 B3 G#4','A2 E3 C#4','F#3 C#4 A4','B2 F#3 D4','D3 A3 F#4','E3 B3 G#4','A2 E3 C#4']
+    for i in range(32):
+        c=C9[i%16]; b=i*3; q=c.split(); q=q+[up(q[0]),up(q[1]),up(q[2])]; r=q[0] if hz(q[0])<125 else up(q[0],-1); g=.75 if i<8 or i>=28 else 1
+        for k,j in enumerate((0,1,2,3,4,5,4,3,2,1,2,1) if i%2==0 else (0,2,1,3,2,5,3,4,2,3,1,2)): s.add('harp',b+k*.25,q[j],.5,(.36 if k==0 else .21 if k%3 else .26)*g,.5)
+        if i%2==0: s.add('bs',b,r,6 if C9[(i+1)%16].split()[0]==c.split()[0] else 3,.32,.2)
+        if i>=8: s.chord('str',b,c,3.2,.19 if i<16 else .28,.55)
+    M='C#5:2 A4:1 | F#4:2 A4:1 | C#5:1.5 E5:.5 C#5:1 | B4:3 | A4:2 C#5:1 | F#5:2 E5:1 | D5:1.5 C#5:.5 B4:1 | C#5:3 | F#5:2 A5:1 | G#5:1.5 F#5:.5 E5:1 | E5:1 C#5:1 A4:1 | C#5:3 | D5:1.5 F#5:.5 B5:1 | A5:2 F#5:1 | E5:1 G#5:1 B5:1 | A5:3'
+    s.mel('fl',24,' '.join(M.split('|')[:8]),.44,.55); s.mel('str',48,M,.42,.5); s.mel('cel',48,M,.22,.6,12); s.mel('horn',72,' '.join(M.split('|')[8:]),.34,.5,-12); s.out('z9',.86,3.6)
+def z10(): # THE MOON: a lullaby that is not in a hurry
+    s=Song(54,48); CA=['Bb2 F3 D4','Eb3 Bb3 G4','Bb2 F3 D4','F2 C3 A3','G2 D3 Bb3','Eb3 Bb3 G4','F2 C3 A3','Bb2 F3 D4']
+    for i in range(16):
+        c=CA[i%8]; b=i*3; q=c.split(); q=q+[up(q[0]),up(q[1])]
+        for k,j in enumerate((0,1,2,3,2,1)): s.add('harp',b+k*.5,q[j],.5,(.24 if k==0 else .15),.6)
+        s.chord('oo',b,c,3.1,.15 if i<8 else .22,.7)
+        if i%2==0: s.add('bs',b,q[0] if hz(q[0])<125 else up(q[0],-1),6,.24,.3)
+    M='D5:2 F5:1 | G5:2 Eb5:1 | D5:1.5 C5:.5 Bb4:1 | C5:3 | Bb4:1 D5:1 G5:1 | F5:1.5 Eb5:.5 G4:1 | A4:1 C5:1 Eb5:1 | D5:3'
+    s.mel('cel',0,M,.40,.7); s.mel('cel',24,M,.34,.7,12); s.mel('fl',24,M,.36,.6); [s.add('bell',b,n,5,.10,.8) for b,n in((0,'Bb3'),(12,'F3'),(24,'Bb3'),(36,'G3'))]; s.out('z10',.58,5,1.2)
 def sing(): s=Song(90,24,6,False); [(s.chord('str',i*6,c,6.2,.45+i*.14,.5),s.chord('ch',i*6,c,6.2,.4+i*.12,.6)) for i,c in enumerate(['D3 A3 D4 F#4','B2 F#3 D4 F#4','G2 D3 B3 G4','A2 E3 C#4 A4'])]; [s.add('harp',i*.5,n,1,.4+i*.006,.5) for i,n in enumerate(('D4 F#4 A4 D5 F#5 A5 '*2+'B3 D4 F#4 B4 D5 F#5 '*2+'G3 B3 D4 G4 B4 D5 '*2+'A3 C#4 E4 A4 C#5 E5 '*2).split())]; s.mel('horn',6,BM.split('|')[0]+' '+BM.split('|')[1]+' B4:1.5 C#5:.5 D5:1 E5:3 F#5:1.5 E5:.5 C#5:1 E5:3',.8,.5); s.chord('str',24,'D3 A3 D4 F#4 A4 D5',4,.9,.5); s.chord('ch',24,'D4 F#4 A4 D5',4,.7,.6); [s.add('tk',t,50,1,v,.4) for t,v in((0,.7),(6,.7),(12,.8),(18,.8),(21,.6),(22,.6),(23,.7),(24,1))]; s.out('sing',1.3,4)
 def fall(): # 14.5 s, cut dead
     s=Song(60,14.5,.1,False); [(s.chord('str',b,c,l,v,.4),s.chord('ch',b,c,l,v*.8,.5)) for b,c,l,v in((0,'A3 E4 A4',3,.25),(2.8,'D2 A2 F3 D4',3,.45),(5.6,'F2 C3 A3 F4',2.8,.55),(8.2,'G2 D3 B3 G4',2.4,.68),(10.4,'Bb2 F3 D4 Bb4',2.2,.8),(12.4,'A2 E3 C#4 A4 E5',2.4,1))]; s.mel('horn',2.8,'D4:1.8 A4:1 G4:1.8 F4:1 E4:1 F4:.7 G4:.9 A4:2 C5:1 E5:2',.8,.4); [s.add('tk',t,50,1,.3+.045*t,.35) for t in np.concatenate([np.arange(2.8,8,1.4),np.arange(8.4,11,.7),np.arange(11.2,13,.35),np.arange(13,14.4,.175)])]; [s.add('sp',2.8+k*.35,n,.3,.3+k*.014,.3) for k,n in enumerate(('D3 A3 D4 F4 '*2+'F3 C4 F4 A4 '*2+'G3 B3 D4 G4 '*2+'Bb3 D4 F4 Bb4 '+'A3 C#4 E4 A4').split())]
