@@ -1,0 +1,13 @@
+// THE TOWER: the first climb, with its four giants and its story
+import * as THREE from 'three'; import { U } from './gl.js'; import { Stage } from './game.js'; import { Sim } from './sim.js'; import { HeroGfx } from './herogfx.js'; import { Giants } from './giants.js'; import { Story } from './story.js'; const v = (x, y, z) => new THREE.Vector3(x, y, z);
+export class Tower extends Stage {
+  constructor({ R, meta, buf, extra: gbuf, in: input, ui, au: audio, save }) { super(R, new Sim(meta, buf, save || {}), new HeroGfx(R), meta, buf, input, ui, audio); this.hg.bells = this.sim.got.size; this.giants = new Giants(R, gbuf); this.story = new Story(this); for (const s of save?.story || []) this.story.seen.add(s); this.story.boot(); }
+  told(e) { this.story.event(e); } act(sdt, dt) { this.story.update(sdt, dt); } after(sdt) { this.story.rideOn(sdt); } pose() { const s = this.story; return { curl: s.curl, eyes: s.eyes, hands: s.hands, carry: s.carry, ride: s.ride }; } save() { return { ...this.sim.save(), story: this.story.save() }; }
+  goto(z) { const sim = this.sim, id = ['', 'c1', 'c5', 'c9', 'c13', 'c17'][z]; if (this.cine) { this.story.seq = null; this.cine = null; this.cineLock = false; this.ui.bars(0); } sim.hero.lock = false; sim.dead = 0; sim.check = sim.byId[id]; this.env.a = this.env.b = z; this.env.t = 0; this.story.docks(); sim.toStart(); this.snapCam(); this.fadeIn = 1; this.saveNow(); }
+  zoneNow() { const c = this.sim.check; return c ? c.zone : 0; } card() { this.ui.zone(Math.max(1, this.zoneNow())); } opening() { this.story.opening(); } chapters(go, back) { this.ui.chapters(this.sim, go, back); }
+  // the first visit looks past the hero at the tower
+  titleShot(c, t, begun) { if (begun) return super.titleShot(c, t); this.hideHero = true; const C = -0.613, f = v(Math.sin(C), 0, Math.cos(C)), r = v(f.z, 0, -f.x), p = f.clone().multiplyScalar(-9 + Math.sin(t * .06) * 1.2).addScaledVector(r, Math.sin(t * .045) * 1.8); p.y = 2.4 + Math.sin(t * .05) * .3; this.view(c, p, f.clone().multiplyScalar(20).setY(8.6), this.wide(54)); }
+  theEnd() { const s = this.sim; return ['THE END', s.got.size >= s.hands.length ? 'Every bell in the tower is awake.' : `${s.hands.length - s.got.size} handbells are still quiet, somewhere in the tower.`]; }
+  setAwake(now) { this.awakeT = [0, 1, 2, 3, 4, 5].map(z => this.sim.done.has('m' + Math.max(1, z)) ? 1 : 0); this.awakeT[6] = this.sim.done.size ? .25 * this.awakeT.reduce((a, b) => a + b, 0) : 0; this.awakeT[7] = 0; if (this.sim.done.has('end')) this.awakeT.fill(1); if (now) for (let i = 0; i < 8; i++) U.uAwake.value[i] = this.awakeT[i] || 0; }
+}
+export const make = o => new Tower(o);

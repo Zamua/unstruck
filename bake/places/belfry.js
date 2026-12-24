@@ -1,6 +1,6 @@
 // THE BELFRY. Two of you, one loud and one quiet. Gold stone is there inside sound, dark stone in silence.
-import { floorBell, lantern, echo, hush, tree, pier, arcade, parapet, PI } from '../build.js'; import { statue, urn, railX, fallen } from '../world/dress.js'; import { hugeBell, post, beam, bay, portal, hook, posts, lipOf } from './parts.js';
-export function belfry(k) {
+import { floorBell, lantern, echo, hush, tree, pier, arcade, parapet, PI } from '../build.js'; import { statue, urn, railX, fallen } from '../world/dress.js'; import { hugeBell, post, beam, bay, portal, hook, posts, lipOf } from './belfryparts.js';
+export function build(k) {
   const B = (x, y, z, sx, h, sz, o = {}) => k.box(x, y, z, sx, h, sz, { m: [0, 3], n: .06, sub: 1.8, ...o });
   // --- where the two arrive (lantern 0)
   k.plat(-1, 0, 0, 15, 15, { d: 80 }); k.grass(-3, .02, 3.4, 9, 6, 10, { fl: .12 }); k.grass(3.4, .02, -3.6, 5, 5, 8); lantern(k, -5.2, 0, -1.4, 'd0', PI / 2); tree(k, -6, 0, 5.2, 1.05); k.rubble(5.4, 0, -5.4, 1.2, 6, { s: .8 }); urn(k, -7.4, 0, -6.2, 1.1); railX(k, -8, 1, 0, 7.1, .55); statue(k, -7.2, 0, 1.6, .9, PI / 2, { headless: 1 });

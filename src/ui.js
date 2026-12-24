@@ -6,12 +6,15 @@ export class UI {
   constructor() { this.last = {}; this.skipC = $('#skip circle'); this.hintN = -1; $('#pauseB').addEventListener('click', () => this.onPause && this.onPause()); }
   progress(k) { $('#load .r').setAttribute('stroke-dasharray', `${Math.round(k * 100)} 100`); }
   loaded() { $('#load').classList.add('off'); setTimeout(() => { $('#load').style.display = 'none'; }, 1500); }
+  // again, while another place is fetched
+  loading() { const l = $('#load'); l.style.display = ''; $('#load p').textContent = ''; this.progress(0); l.classList.remove('off'); }
   message(t) { $('#load p').textContent = t; }
   play(on) { document.body.classList.toggle('play', !!on); }
   cine(on) { if (this.last.cine !== on) { this.last.cine = on; document.body.classList.toggle('cine', on); } }
   bars(on) { $('#bars').classList.toggle('on', !!on); }
   title(n) { if (n !== 1) $('#big').classList.toggle('on', n === 2); }
   zone(k) { const z = $('#zone'); z.children[0].textContent = ROM[k]; z.children[1].textContent = NAMES[k]; z.classList.add('on'); clearTimeout(this.zt); this.zt = setTimeout(() => z.classList.remove('on'), 4200); }
+  place(name, sub = '') { const z = $('#zone'); z.children[0].textContent = sub; z.children[1].textContent = name.toUpperCase(); z.classList.add('on'); clearTimeout(this.zt); this.zt = setTimeout(() => z.classList.remove('on'), 4200); }
   skip(k) { if (this.last.skip === k) return; this.last.skip = k; $('#skip').style.opacity = k > 0 ? 1 : 0; this.skipC.style.strokeDashoffset = 100 - k * 100; }
   hint(n) { this.hintN = n; const h = $('#hint'); if (n < 0) { h.classList.remove('on'); return; } const i = document.body.dataset.input || (matchMedia('(pointer:coarse)').matches ? 'touch' : 'key'), K = t => `<span class="key${t.length > 3 ? ' w' : ''}">${t}</span>`; const T = { key: [`<span>${K('W')}${K('A')}${K('S')}${K('D')} walk</span><span>Mouse to look</span>`, `<span>${K('Space')} jump. Hold it to go higher.</span>`, `<span>Jump, then ${K('Space')} again <span class="gl">in the air</span></span>`], touch: ['<span>Left thumb walks</span><span>Right thumb looks</span>', '<span>Tap the button to jump. Hold it to go higher.</span>', '<span>Jump, then tap again <span class="gl">in the air</span></span>'], pad: ['<span>Left stick walks</span><span>Right stick looks</span>', `<span>${K('A')} jump. Hold it to go higher.</span>`, `<span>Jump, then ${K('A')} again <span class="gl">in the air</span></span>`] }[i]; h.firstElementChild.innerHTML = T[n] || ''; h.classList.add('on'); }
   // two players: prompts, and the mark that says where the friend is

@@ -1,11 +1,12 @@
 // Rules of the world: bells, sound, answers, drums, checkpoints. Pure logic with events for the renderer and the audio.
 import * as THREE from 'three'; import { Phys, Hero, K, boxMover } from './phys.js'; import { NW } from './gl.js'; const V3 = THREE.Vector3;
 export const reach = h => 4 + 2.6 * h, lasts = R => 4 + .35 * R, SPEED = 26;
+// A place with other rules extends this; `static Hero` is the hero's own class when it moves differently there
 export class Sim {
   constructor(meta, buf, save = {}) {
     this.meta = meta; this.ph = new Phys(meta, buf); this.ev = []; this.on = []; this.t = 0; this.waves = []; this.ents = meta.ents.map(e => ({ ...e, pos: new V3(...e.p) })); this.byId = Object.fromEntries(this.ents.filter(e => e.id).map(e => [e.id, e])); this.of = t => this.ents.filter(e => e.t === t); this.bells = this.of('bell'); this.answers = this.of('answer'); this.checks = this.of('check'); this.hands = this.of('hand'); this.chain = 0; this.deaths = save.deaths || 0; this.play = save.play || 0; this.rung = save.rung || 0; this.fallen = save.fallen || 0; this.got = new Set(save.got || []); this.done = new Set(save.done || []); this.check = this.byId[save.check] || null; this.dead = 0; this.state = {}; this.ropes = this.of('rope'); this.swings = this.of('swing');
     this.ph.sound = (p, m) => { if (this.sing && p.y > 150.6 || this.all) return true; for (const w of this.waves) if (w.r > 0 && w.pos.distanceTo(p) <= w.r + m) return true; return false; };
-    this.hero = new Hero(this.ph, e => this.emit(e)); this.hero.drumOf = id => this.byId[id]; const sp = this.of('spawn')[0]; this.spawn = { pos: new V3(...sp.p), yaw: sp.yaw };
+    this.hero = new (this.constructor.Hero || Hero)(this.ph, e => this.emit(e)); this.hero.drumOf = id => this.byId[id]; const sp = this.of('spawn')[0]; this.spawn = { pos: new V3(...sp.p), yaw: sp.yaw };
     for (const r of this.ropes) this.initRope(r); this.sing = this.done.has('m5'); for (const s of this.swings) { s.m = boxMover(s.id, s.sx, .6, s.sz, 0); s.ph0 = s.ph0 || 0; this.ph.movers.push(s.m); this.swingAt(s, 0); s.m.snap(); }
     this.toStart();
   }

@@ -1,7 +1,7 @@
 // Geometry kit: emits detailed visual meshes, simple collision meshes, dust, grass and entities. Runs only at bake time.
 import { Matrix4, Vector3 } from 'three';
-export const LAYER = { ashlar: 0, dressed: 1, rock: 2, paving: 3, bronze: 4, friezeB: 5, hush: 6, ground: 7, frieze: 8, wood: 9, hide: 10, echo: 11, mural: 12 };
-const TILE = { 0: [4, 4], 1: [4, 4], 2: [7, 7], 3: [4, 4], 4: [3, 3], 5: [8, 2], 6: [3, 3], 7: [5, 5], 8: [8, 2], 9: [2, 2], 10: [2, 2], 11: [3, 3], 12: [1, 1] };
+export const LAYER = { ashlar: 0, dressed: 1, rock: 2, paving: 3, bronze: 4, friezeB: 5, hush: 6, ground: 7, frieze: 8, wood: 9, hide: 10, echo: 11, mural: 12 }; // 13, 14 and 15 are the place's own (slots in src/places)
+export const TILE = { 0: [4, 4], 1: [4, 4], 2: [7, 7], 3: [4, 4], 4: [3, 3], 5: [8, 2], 6: [3, 3], 7: [5, 5], 8: [8, 2], 9: [2, 2], 10: [2, 2], 11: [3, 3], 12: [1, 1] };
 export const rngOf = s => { let a = (s * 2654435761) >>> 0 || 1; return (lo = 0, hi = 1) => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return lo + (hi - lo) * (((t ^ (t >>> 14)) >>> 0) / 4294967296); }; };
 const h3 = (x, y, z) => { let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647 ^ 0x5bd1e995); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 export const noise = (x, y, z) => { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), f = t => t * t * (3 - 2 * t), u = f(x - X), v = f(y - Y), w = f(z - Z), L = (a, b, t) => a + (b - a) * t; return 2 * L(L(L(h3(X, Y, Z), h3(X + 1, Y, Z), u), L(h3(X, Y + 1, Z), h3(X + 1, Y + 1, Z), u), v), L(L(h3(X, Y, Z + 1), h3(X + 1, Y, Z + 1), u), L(h3(X, Y + 1, Z + 1), h3(X + 1, Y + 1, Z + 1), u), v), w) - 1; };

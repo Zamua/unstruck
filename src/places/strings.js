@@ -1,0 +1,6 @@
+// Duet: the strings
+export default {
+  id: 'strings', camp: 'duet', rec: 'duet', name: 'The strings', live: false, lanterns: ['f0', 'f1', 'f2', 'f3', 'f4', 'f5'],
+  zones: { 9: { az: 72, el: 7, sun: [1.0, .40, .16], sunI: 6.4, zen: [.10, .06, .18], hor: [.80, .30, .16], haze: [.42, .18, .16], hazeSun: [1.9, .62, .22], gnd: [.26, .12, .12], fog: .0015, fogB: .05, mistY: -14, exp: .98, cloud: .62, stars: .1, sat: 1.16, bloom: 1.1 } },
+  load: () => import('../duo/strings/index.js'),
+};

@@ -23,7 +23,7 @@ export class Phys {
 }
 const RING = [[0, 0]]; for (let i = 0; i < 8; i++) RING.push([Math.sin(i * Math.PI / 4) * .23, Math.cos(i * Math.PI / 4) * .23]);
 export class Hero {
-  constructor(phys, emit) { this.ph = phys; this.emit = emit; this.pos = new V3(); this.vel = new V3(); this.yaw = 0; this.state = 'air'; this.apex = 0; this.co = 0; this.buf = 0; this.plunge = 0; this.tAir = 0; this.tGround = 0; this.gnd = null; this.lock = false; this.cut = false; this.hang = null; this.land = 0; this.bounce = 0; this.maxSpeed = K.run; this.quiet = false; this.scarf = true; this.sail = 0; }
+  constructor(phys, emit) { this.ph = phys; this.emit = emit; this.pos = new V3(); this.vel = new V3(); this.yaw = 0; this.state = 'air'; this.apex = 0; this.co = 0; this.buf = 0; this.plunge = 0; this.tAir = 0; this.tGround = 0; this.gnd = null; this.lock = false; this.cut = false; this.hang = null; this.land = 0; this.bounce = 0; this.maxSpeed = K.run; this.quiet = false; this.scarf = true; this.sail = 0; } // grip(gnd): a place can say how a surface holds: [how fast it lets you turn and stop, as a factor, top speed on it or 0]
   put(x, y, z, yaw) { this.pos.set(x, y, z); this.vel.set(0, 0, 0); if (yaw !== undefined) this.yaw = yaw; this.state = 'air'; this.apex = y; this.plunge = 0; this.hang = null; this.gnd = null; this.buf = this.co = 0; this.tAir = 0; this.sail = 0; this.sprung = false; }
   ground(up, down) { let best = null; for (let i = 0; i < 9; i++) { const q = RING[i], u = i ? up : Math.max(up, .4); a.set(this.pos.x + q[0], this.pos.y + u, this.pos.z + q[1]); const h = this.ph.ray(a, DOWN, u + down); if (h && h.n.y > .6 && h.d > .001 && (!best || h.p.y > best.p.y + (i ? .015 : 0))) { best = h; best.i = i; } } return best; }
   step(dt, I) {
@@ -33,7 +33,7 @@ export class Hero {
     const onG = this.state === 'ground'; this.land = Math.max(0, this.land - dt);
     if (onG && this.gnd.mover) { p.addScaledVector(this.gnd.mover.vel, dt); }
     // horizontal
-    const slow = this.land > 0 ? .35 : 1, sp = (this.sail ? SAIL.run : this.maxSpeed) * slow, tx = wx * sp, tz = wz * sp; let ac = onG ? (wl > .05 ? K.acc : K.dec) : (wl > .05 ? K.airAcc : K.airDec); if (this.plunge) ac *= .35; if (this.sail) ac = wl > .05 ? SAIL.acc : SAIL.dec; const dx = tx - v.x, dz = tz - v.z, dl = Math.hypot(dx, dz), st = Math.min(dl, ac * dt); if (dl > 1e-6) { v.x += dx / dl * st; v.z += dz / dl * st; }
+    const slow = this.land > 0 ? .35 : 1, sp = (this.sail ? SAIL.run : this.maxSpeed) * slow; let tx = wx * sp, tz = wz * sp, ac = onG ? (wl > .05 ? K.acc : K.dec) : (wl > .05 ? K.airAcc : K.airDec); if (onG && this.grip) { const q = this.grip(this.gnd); if (q) { ac *= q[0]; if (q[1]) { const k = q[1] / this.maxSpeed; tx *= k; tz *= k; } } } if (this.plunge) ac *= .35; if (this.sail) ac = wl > .05 ? SAIL.acc : SAIL.dec; const dx = tx - v.x, dz = tz - v.z, dl = Math.hypot(dx, dz), st = Math.min(dl, ac * dt); if (dl > 1e-6) { v.x += dx / dl * st; v.z += dz / dl * st; }
     if (wl > .1) { const ty = Math.atan2(wx, wz); let d = ty - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, dt * (onG ? 13 : 8)); }
     // vertical
     if (onG) { this.co = K.coyote; this.tGround += dt; this.tAir = 0; } else { this.co = Math.max(0, this.co - dt); this.tAir += dt; }
@@ -44,6 +44,7 @@ export class Hero {
     if (I.plunge && !this.quiet && !onG && !this.plunge && this.tAir > .05) { this.plunge = 1e-4; v.y = Math.min(2.2, Math.max(v.y * .2, 1)); v.x *= .5; v.z *= .5; this.emit({ t: 'plunge' }); }
     if (this.state !== 'ground') {
       if (this.plunge) { const was = this.plunge; this.plunge += dt; if (was < .15) { v.y -= 14 * dt; } else { if (was - dt < .15) v.y = Math.min(v.y, -23); v.y -= 42 * dt; } }
+      else if (this.sail && this.up !== undefined) { this.sail += dt; v.y += (this.up - v.y) * Math.min(1, dt * 4.5); this.apex = p.y; } // riding a wind that blows upwards
       else if (this.sail) { this.sail += dt; if (v.y < -SAIL.sink) v.y += (-SAIL.sink - v.y) * Math.min(1, dt * 9); else v.y = Math.max(-SAIL.sink, v.y - 13 * dt); this.apex = p.y; }
       else { let g = v.y > 0 ? K.g : K.gf; if (v.y > 0 && !I.held && !this.bounce) g *= 2.1; if (Math.abs(v.y) < 1.4 && I.held) g *= .8; v.y -= g * dt; }
       v.y = Math.max(v.y, -K.vmax);

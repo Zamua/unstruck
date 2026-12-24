@@ -1,6 +1,6 @@
 // Your progress, kept by hearthsync: written on this device at once, backed up to a small room online, and put together when you play on another one. Every campaign is a record of its own, so none can touch another's progress.
 import { Local, Sync, SyncError, browserEnv, browserStorage, httpRooms, listen, webLock, putRecord, gsetFrom, gsetAdd, gsetMerge, gsetList, regFrom, lww, isObj, tick, formatCode } from 'hearthsync';
-export const CLIMB = 'climb', CAMPAIGNS = [CLIMB, 'undertone', 'duet'], OLD = 'unstruck1'; const { max, floor } = Math, SETS = ['got', 'done', 'story'], SUMS = ['deaths', 'rung', 'fallen', 'play'], GAME = 'tower';
+export const CLIMB = 'climb', CAMPAIGNS = [CLIMB, 'undertone', 'duet', 'sand', 'ice', 'canyon'], OLD = 'unstruck1'; const { max, floor } = Math, SETS = ['got', 'done', 'story'], SUMS = ['deaths', 'rung', 'fallen', 'play'], GAME = 'tower';
 const word = v => typeof v === 'string' && /^[0-9a-z][0-9a-z_:.-]{0,40}$/i.test(v), int = (v, hi = 1e9) => typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(hi, floor(v)) : 0, place = v => v === '' || word(v), words = L => Array.isArray(L) ? L.filter(word) : [];
 // One campaign, one climb at a time. The same climb on two devices keeps whatever either of them found; a new climb (a higher run) replaces the old one everywhere.
 export const tale = {
