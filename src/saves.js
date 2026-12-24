@@ -10,7 +10,7 @@ export const tale = {
 const blank = run => tale.from({ run }), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // a save as the game knows it, and back. `from` is where this session began: a lantern that hasn't changed since is not news, so a device left open for a day can't pull you back down
 const record = (s, held, t, from) => { const h = held || blank(1), r = { run: h.run }; for (const k of SETS) r[k] = gsetAdd(h[k], words(s[k]), t); const c = word(s.check) ? s.check : ''; r.check = c === h.check.val || c === from ? h.check : { val: c, t }; for (const k of SUMS) r[k] = max(int(s[k]), h[k]); return held && same(r, held) ? held : r; };
-const toSave = r => { const s = { check: r.check.val || undefined }; for (const k of SETS) s[k] = gsetList(r[k]); for (const k of SUMS) s[k] = r[k]; return s; };
+export const toSave = r => { const s = { check: r.check.val || undefined }; for (const k of SETS) s[k] = gsetList(r[k]); for (const k of SUMS) s[k] = r[k]; return s; };
 // what the game kept before it had a code: one JSON save. It is left where it was, so going back to an older version loses nothing
 const fold = { mark: 'old', reads: k => k === OLD, fold(L, get, last, now) { const j = get(OLD); if (!j || j === last) return null; let s = null; try { s = JSON.parse(j); } catch { } if (!isObj(s) || !(s.check || s.got?.length || s.story?.length)) return { store: L, mark: j }; const t = tick(L.clock, now), r = record(s, null, t), h = L.records[CLIMB]; return { store: { ...L, clock: t, records: { ...L.records, [CLIMB]: h ? tale.merge(h, r) : r } }, mark: j }; } };
 export const model = { prefix: 'unstruck2.', salt: 'unstruck/public/', qrPrefix: 'UNSTRUCK', kind: k => CAMPAIGNS.includes(k) ? tale : null, folds: [fold] };

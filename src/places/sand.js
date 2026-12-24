@@ -1,0 +1,10 @@
+// The Dancing Sand: light and air. Morning, noon, a storm, and the evening after it
+const base = { wind: .8, gale: .12, fogB: .030, mistY: -40, stars: 0 };
+export default { id: 'sand', camp: 'solo', rec: 'sand', name: 'The Dancing Sand', live: false,
+  load: () => import('../solo/sandgame.js'),
+  zones: {
+  32: { ...base, name: '', az: 128, el: 17, sun: [1.0, .70, .42], sunI: 7.4, zen: [.13, .27, .50], hor: [.80, .62, .46], haze: [.62, .47, .36], hazeSun: [1.35, .82, .42], gnd: [.42, .28, .16], fog: .0017, exp: .92, cloud: .30, sat: 1.06, bloom: .9 },
+  33: { ...base, name: '', az: 168, el: 52, sun: [1.0, .90, .74], sunI: 8.2, zen: [.10, .26, .56], hor: [.62, .66, .66], haze: [.60, .56, .48], hazeSun: [.95, .80, .56], gnd: [.50, .36, .22], fog: .0013, exp: .82, cloud: .18, sat: 1.04, bloom: .7 },
+  34: { ...base, name: '', az: 212, el: 24, sun: [1.0, .52, .20], sunI: 3.6, zen: [.40, .24, .12], hor: [.60, .34, .15], haze: [.62, .34, .15], hazeSun: [1.2, .56, .20], gnd: [.34, .20, .10], fog: .0150, exp: .92, cloud: .0, sat: 1.08, bloom: 1.0 },
+  35: { ...base, name: '', az: 84, el: 7.5, sun: [1.0, .50, .22], sunI: 6.6, zen: [.09, .15, .36], hor: [.80, .46, .34], haze: [.42, .28, .28], hazeSun: [1.7, .72, .30], gnd: [.34, .21, .15], fog: .0012, exp: .98, cloud: .55, sat: 1.10, bloom: 1.1 },
+  } };

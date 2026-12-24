@@ -49,3 +49,10 @@ You can walk along a string. Clap's landing plucks it: it sings along its whole 
 ## 4 THE MOON (g0 to g4, zone 10): night, snow, everything asleep
 Stone ears (acoustic mirrors) gather a stroke into a beam. Wool swallows sound: behind Hush the beam has a shadow, and dark stone stands in it.
 1 the ear as a follow spot; 2 in your shadow; 3 the sleeper: a Ringer snores, gold stands while it breathes out, dark while it breathes in; a stamp makes it hold its breath, wool under its nose makes it sneeze; 4 the gong: alone Clap clangs and Hush only puffs; hand in hand they leap; then the way home and the hammock.
+
+## SOLO: from map to map
+Order of the journey: The Tower, Undertone, The Singing Ice, The Dancing Sand, Echo Canyon. Your stroke at the end of the Tower goes out as a gold ring; you walk after it, right round the world, until it comes back to you. At the start of each map its far edge still travels ahead on the horizon.
+- Order and list: `PLACES` with `camp: 'solo'` in `src/places/index.js`. Nothing is locked. The title stands in the map played last, and offers "On to ..." when that one is finished. Pictures on the cards: `public/maps/<id>.webp`, 480x300.
+- `src/solo/solo.js`: `class MyMap extends SoloStage { constructor(o) { super(o, MySim); } }`, `export const make = o => new MyMap(o)`. It gives you `this.seen` (saved as story), `opening()` (first visit: calls your `arrive()`, or shows the name), and `onward()`: call it when the map is over; it notes 'end', saves, fetches the next map and starts it. `this.onNear()` fetches the next map ahead of time: call it at the last lantern.
+- Cutscenes: `this.film(steps, done)`, the same list of steps as in the Tower (`d`, `cam(t01, camera, t)`, `on`, `tick`, `off`, `free`, `noskip`); holding the button skips.
+- Tests: `dev/solo-<id>.mjs` holds scripted solutions; `node dev/solo.mjs <id> [names]` plays them on the bare rules, `EXTRA=dev/solopage.js T="1 drop" node dev/play.mjs dev/s/solo.mjs 480x270 place=<id>` in the real page as a contact sheet, `dev/s/looks.mjs` takes views, `dev/s/maps.mjs` goes through the menus.

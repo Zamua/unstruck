@@ -10,8 +10,8 @@
 //  tiles    how many metres one tile of each of them covers, [across, up]
 //  common   GLSL for every shader (uniforms and functions);  uniforms: what goes with it
 //  surf     GLSL in the surface shader once alb, rough, metal, mask and N are known, before the light
-import tower from './tower.js'; import belfry from './belfry.js'; import organ from './organ.js'; import strings from './strings.js'; import moon from './moon.js';
-export const PLACES = [tower, belfry, organ, strings, moon].filter(Boolean); // the build leaves out what is not live
+import tower from './tower.js'; import sand from './sand.js'; import belfry from './belfry.js'; import organ from './organ.js'; import strings from './strings.js'; import moon from './moon.js';
+export const PLACES = [tower, sand, belfry, organ, strings, moon].filter(Boolean); // the build leaves out what is not live
 /* global __ALL */
 const ALL = typeof __ALL === 'undefined' || __ALL; // node build.mjs --all, and the bakers
 export const place = id => PLACES.find(p => p.id === id && (p.live || ALL)), camp = c => PLACES.filter(p => p.camp === c && (p.live || ALL));

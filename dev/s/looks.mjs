@@ -1,0 +1,3 @@
+// EXTRA=dev/solopage.js V='x,y,z>x,y,z@s3;…' node dev/play.mjs dev/s/looks.mjs 960x540 place=sand : views of a solo map; @lantern sets the light. O=name
+import fs from 'fs';
+export default async ({ p, ev }) => { await p.waitForFunction(() => window.ready2); let i = 0; for (const q of process.env.V.split(';')) { const [w, st] = q.split('@'), [c, l] = w.split('>').map(a => a.split(',').map(Number)); const d = await ev(([c, l, st, pre]) => { if (st) __g.goto(st); if (pre) (0, eval)(pre); for (let i = 0; i < 3; i++) __g.update(1 / 60); return look(c, l, 55); }, [c, l, st, process.env.PRE]); const f = `out/${process.env.O || 'v'}${i++}.jpg`; fs.writeFileSync(f, Buffer.from(d.split(',')[1], 'base64')); console.log(f); } };
