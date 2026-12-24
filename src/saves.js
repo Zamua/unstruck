@@ -47,8 +47,8 @@ export class Saves {
   // --- games for two
   // one edit of a game's record; f(what is held or a new one, the stamp). When the list is full, the one not played for longest makes way
   game(k, f) { const go = () => { let res; this.local.edit((L, now) => { const q = putRecord(model, L, k, now, (h, t) => { const n = f(h || pair.from(blank(1)), t); return h && same(n, h) ? h : n; }); res = q.result; return q.store; }); return res; }; if (go() === 'full') { const L = this.games(); this.drop(L[L.length - 1].key); go(); } }
-  // the ones on the list, the last played first. met: they have played in this room, so the friend's list has it too
-  games() { return Object.entries(this.local.store.records).filter(([k, r]) => isGame(k) && r.last >= r.gone).map(([key, r]) => ({ key, room: r.room.val, met: !!r.room.val && r.room.t <= r.last && !!r.pal.val.id, name: r.nick.val || r.pal.val.name, pal: r.pal.val, role: r.role.val, old: r.old, last: r.last, save: toSave(r) })).sort((a, b) => b.last - a.last); }
+  // the ones on the list, the last played first.
+  games() { return Object.entries(this.local.store.records).filter(([k, r]) => isGame(k) && r.last >= r.gone).map(([key, r]) => ({ key, room: r.room.val, name: r.nick.val || r.pal.val.name, pal: r.pal.val, role: r.role.val, old: r.old, last: r.last, save: toSave(r) })).sort((a, b) => b.last - a.last); }
   one(k) { return k && this.games().find(g => g.key === k) || null; }
   // room, pal, nick, role: only what is new
   tag(k, o) { this.game(k, (h, t) => { const r = { ...h, last: o.played ? t : h.last }; for (const q in TAGS) if (o[q] !== undefined && !same(o[q], h[q].val)) r[q] = { val: o[q], t }; return r; }); this.soon(); }
