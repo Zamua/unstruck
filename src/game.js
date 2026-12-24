@@ -20,7 +20,7 @@ export class Stage {
   // straight to a lantern
   goto(id) { const s = this.sim; if (this.cine) { this.cine = null; this.cineLock = false; this.ui.bars(0); } s.hero.lock = false; s.dead = 0; s.check = s.byId[id]; const z = this.zoneNow(); this.env.a = this.env.b = z; this.env.t = 0; s.toStart(); this.snapCam(); this.fadeIn = 1; this.saveNow(); }
  hear(e) { this.au.event(e, this); } step() { this.au.fx('step', { k: Math.hypot(this.sim.hero.vel.x, this.sim.hero.vel.z) / 5.8, kind: this.sim.hero.gnd?.kind, tag: this.sim.ph.tags[this.sim.hero.gnd?.tag] }); } save() { return this.sim.save(); } saveNow() { this.onSave && this.onSave(this.save()); }
-  snapCam() { const h = this.sim.hero; this.cam.yaw = h.yaw; this.cam.pitch = .2; this.cam.t.copy(h.pos).y += 1.1; this.cam.d = 3; this.hg.reset(); }
+  snapCam() { const h = this.sim.hero; this.cam.yaw = h.yaw; this.cam.pitch = .2; this.cam.t.copy(h.pos).y += 1.1; this.cam.d = 3; this.hg.reset(); this.hg.y = h.pos.y; }
   event(e) { this.hg.event(e); this.wg.event(e); this.hear(e); const h = this.sim.hero, p = h.pos;
     if (e.t === 'land') { if (e.h > 3) this.wg.emit(p, { n: Math.round(6 + e.h * 1.4), r: .25, v: 1.2 + e.h * .12, up: .5, T: .8, s: .4 + e.h * .02, puff: 1, a: .28, d: 3.5 }); if (e.h > 6) this.cam.shake = Math.max(this.cam.shake, Math.min(.5, e.h * .022)); }
     if (e.t === 'jump' && this.hOn && this.hOn.n === 1 && (this.hj = (this.hj || 0) + 1) > 1) this.doneHint(1); if (e.t === 'plunge') this.doneHint(2); if (e.t === 'jump') this.wg.emit(p, { n: 5, r: .15, v: .8, up: .3, T: .5, s: .28, puff: 1, a: .2, d: 3 });
