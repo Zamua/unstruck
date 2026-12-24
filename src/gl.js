@@ -4,11 +4,11 @@ export let NW = 8; // how many waves the shaders know of: a place can ask for mo
 // what the place adds to the shaders (see src/places/index.js), filled in by hook() and put in place by mat() in render.js
 export const HOOK = { common: '', surf: '', lit: '', shade: '', air: '', mine: [] };
 export const fill = s => s.replaceAll('/*NW*/8', NW).replace('/*PLACE_COMMON*/', HOOK.common).replace('/*PLACE_SURF*/', HOOK.surf).replace('/*PLACE_SHADE*/', HOOK.shade).replace('/*PLACE_LIT*/', HOOK.lit).replace(/\/\*AIR\*\/[^]*?\/\*RIA\*\//, m => HOOK.air || m);
-export function hook(p) { for (const k of HOOK.mine) delete U[k]; const u = p.uniforms ? p.uniforms(THREE) : {}; HOOK.mine = Object.keys(u); Object.assign(U, u); NW = p.waves || 8; HOOK.common = (p.lines ? '#define LINES\n' : '') + (p.common || ''); HOOK.surf = p.surf || ''; HOOK.shade = p.shade || ''; HOOK.lit = p.lit || ''; HOOK.air = p.air || ''; const vec = () => Array.from({ length: NW }, () => new THREE.Vector4()); U.uWave.value = vec(); U.uWaveB.value = vec(); U.uFront.value = vec(); U.uShade.value.set(0, 0, 0, 0); U.uAwake.value.fill(0); U.uSong.value.set(1e4, 1e4); U.uDull.value.forEach(v => v.set(0, 0, 0, 0)); U.uPreview.value.set(0, 0, 0, 0); U.uKey.value.set(0, 0, 0); }
+export function hook(p) { for (const k of HOOK.mine) delete U[k]; const u = p.uniforms ? p.uniforms(THREE) : {}; HOOK.mine = Object.keys(u); Object.assign(U, u); NW = p.waves || 8; HOOK.common = (p.lines ? '#define LINES\n' : '') + (p.common || ''); HOOK.surf = p.surf || ''; HOOK.shade = p.shade || ''; HOOK.lit = p.lit || ''; HOOK.air = p.air || ''; const vec = () => Array.from({ length: NW }, () => new THREE.Vector4()); U.uWave.value = vec(); U.uWaveB.value = vec(); U.uFront.value = vec(); U.uShade.value.set(0, 0, 0, 0); U.uPeace.value.set(0, 0, 0, 0); U.uAwake.value.fill(0); U.uSong.value.set(1e4, 1e4); U.uDull.value.forEach(v => v.set(0, 0, 0, 0)); U.uPreview.value.set(0, 0, 0, 0); U.uKey.value.set(0, 0, 0); }
 export const U = {
   uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Vector3() }, uZen: { value: new THREE.Vector3() }, uHor: { value: new THREE.Vector3() }, uHaze: { value: new THREE.Vector3() }, uHazeSun: { value: new THREE.Vector3() }, uGnd: { value: new THREE.Vector3() }, uFog: { value: new THREE.Vector4(.004, .05, -5, 1) },
   uCloud: { value: .5 }, uStars: { value: 0 }, uNoise: { value: null }, uTexA: { value: null }, uTexB: { value: null },
-  uWave: { value: Array.from({ length: NW }, () => new THREE.Vector4()) }, uWaveB: { value: Array.from({ length: NW }, () => new THREE.Vector4()) }, uShade: { value: new THREE.Vector4() }, uFront: { value: Array.from({ length: NW }, () => new THREE.Vector4()) }, uAwake: { value: new Float32Array(8) }, uSong: { value: new THREE.Vector2(1e4, 1e4) }, uDull: { value: Array.from({ length: 3 }, () => new THREE.Vector4()) },
+  uWave: { value: Array.from({ length: NW }, () => new THREE.Vector4()) }, uWaveB: { value: Array.from({ length: NW }, () => new THREE.Vector4()) }, uShade: { value: new THREE.Vector4() }, uPeace: { value: new THREE.Vector4() }, uFront: { value: Array.from({ length: NW }, () => new THREE.Vector4()) }, uAwake: { value: new Float32Array(8) }, uSong: { value: new THREE.Vector2(1e4, 1e4) }, uDull: { value: Array.from({ length: 3 }, () => new THREE.Vector4()) },
   uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowP: { value: new THREE.Vector4(1 / 2048, 1, 40, 0) }, uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uMate: { value: new THREE.Vector4(0, -99, 0, 0) }, uHeroR: { value: 0 }, uWind: { value: new THREE.Vector4(1, 0, .5, 1) }, uPreview: { value: new THREE.Vector4(0, 0, 0, 0) }, uEmit: { value: new THREE.Vector3() }, uKey: { value: new THREE.Vector3() }, // uKey: a soft light on the hero alone, for places where no other reaches
 };
 export const COMMON = /* glsl */`
@@ -26,14 +26,19 @@ vec3 skyBase(vec3 d){float y=max(d.y,0.);float s=max(dot(d,uSun),0.);vec3 c=mix(
 /*RIA*/
 /*PLACE_COMMON*/
 #ifdef LINES
-// a sound that runs along a string or in a beam. uWaveB: from one end to the other, w: 1 for a beam, which wool in the way (uShade) swallows
-uniform vec4 uWaveB[/*NW*/8]; uniform vec4 uShade;
-float away(vec3 p,int k){vec3 q=p-uWave[k].xyz;vec4 b=uWaveB[k];float l=dot(b.xyz,b.xyz);if(l<1e-4)return length(q);float h=dot(q,b.xyz)/l;float o=b.w>.5?max(0.,max(-h,h-1.)*sqrt(l)*9.):0.;h=clamp(h,0.,1.);float d=length(q-b.xyz*h)+o;if(b.w>.5&&uShade.w>0.){float m=sqrt(l);vec3 n=b.xyz/m,a=p-uShade.xyz;float t=dot(a,n);if(t>0.)d=max(d,uWave[k].w+uShade.w*(1.+t*.02)-length(a-n*t));}return d;}
+// a sound that runs along a string or in a beam. uWaveB: from one end to the other, w: 1 for a beam, 1.2 for one that gets .2 m wider with every metre. Wool in the way (uShade) throws a shadow in it, from where the beam comes
+// uPeace: a sound so deep and soft that both kinds of stone stand in it
+uniform vec4 uWaveB[/*NW*/8]; uniform vec4 uShade; uniform vec4 uPeace;
+float away(vec3 p,int k){vec3 q=p-uWave[k].xyz;vec4 b=uWaveB[k];float l=dot(b.xyz,b.xyz);if(l<1e-4)return length(q);float h=dot(q,b.xyz)/l;float o=b.w>.5?max(0.,max(-h,h-1.)*sqrt(l)*9.):0.;h=clamp(h,0.,1.);float m=sqrt(l),s=max(0.,b.w-1.),d=length(q-b.xyz*h)+o-s*h*m;if(b.w>.5&&uShade.w>0.){vec3 n=b.xyz/m;if(s>1e-3){vec3 A=uWave[k].xyz-n*uWave[k].w/s,c=uShade.xyz-A,a=p-A;float e=length(c);c/=e;float t=dot(a,c);if(t>e&&dot(uShade.xyz-uWave[k].xyz,n)>0.)d=max(d,uWave[k].w+uShade.w*t/e-length(a-c*t));}else{vec3 a=p-uShade.xyz;float t=dot(a,n);if(t>0.)d=max(d,uWave[k].w+uShade.w*(1.+t*.02)-length(a-n*t));}}return d;}
+float peace(vec3 p){return uPeace.w>0.?step(distance(p,uPeace.xyz),uPeace.w):0.;}
+float calm(vec3 p){return uPeace.w>0.?exp(-abs(distance(p,uPeace.xyz)-uPeace.w)*.8):0.;}
 #else
 float away(vec3 p,int k){return distance(p,uWave[k].xyz);}
+float peace(vec3 p){return 0.;}
+float calm(vec3 p){return 0.;}
 #endif
 // x: 1 inside sound, y: glow at its edge
-vec2 sound(vec3 p){float i=0.,e=0.;for(int k=0;k</*NW*/8;k++){vec4 w=uWave[k];if(w.w>.01){float d=away(p,k);i=max(i,step(d,w.w));e=max(e,exp(-abs(d-w.w)*3.2));}vec4 f=uFront[k];if(f.w>.01){float d=distance(p,f.xyz);float r=abs(f.w);float s=fract(f.w)*0.;e=max(e,.85*exp(-sq((d-r)*.55))*smoothstep(90.,20.,r));}}i=max(i,step(uSong.x,p.y)*step(p.y,uSong.y));e=max(e,step(uSong.x,p.y)*exp(-abs(p.y-uSong.y)*1.1)*step(uSong.y,2e2));return vec2(i,e);}
+vec2 sound(vec3 p){float i=0.,e=0.;for(int k=0;k</*NW*/8;k++){vec4 w=uWave[k];if(w.w>.01){float d=away(p,k);i=max(i,step(d,w.w));e=max(e,exp(-abs(d-w.w)*3.2));}vec4 f=uFront[k];if(f.w>.01){float d=distance(p,f.xyz);float r=abs(f.w);float s=fract(f.w)*0.;e=max(e,.85*exp(-sq((d-r)*.55))*smoothstep(90.,20.,r));}}i=max(i,step(uSong.x,p.y)*step(p.y,uSong.y));e=max(e,calm(p)*.8);e=max(e,step(uSong.x,p.y)*exp(-abs(p.y-uSong.y)*1.1)*step(uSong.y,2e2));return vec2(i,e);}
 `;
 export const SHADOW = /* glsl */`
 uniform sampler2DShadow uShadow; uniform mat4 uShadowM; uniform vec4 uShadowP;
@@ -56,7 +61,7 @@ uniform sampler2DArray uTexA, uTexB; uniform vec3 uEmit; in vec3 vP; in vec3 vN;
 void main(){
  vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 Ng=normalize(vN);
  float wob=(texture(uNoise,vP.xz*.21+vP.y*.13).a-.5)*.5;vec2 S=sound(vP+vec3(wob));
- ${kind === 'echo' ? 'if(S.x<.5)discard;' : kind === 'hush' ? 'S=max(S,dull(vP+vec3(wob)));if(S.x>.5)discard;' : ''}
+ ${kind === 'echo' ? 'if(S.x<.5&&peace(vP)<.5)discard;' : kind === 'hush' ? 'S=max(S,dull(vP+vec3(wob)));if(S.x>.5&&peace(vP)<.5)discard;' : ''}
  vec4 A,B;vec3 N;
  if(vL==2.){vec3 w=pow(abs(Ng),vec3(5.));w/=w.x+w.y+w.z;vec3 q=vP/7.;vec4 ax=texture(uTexA,vec3(q.zy,2.)),ay=texture(uTexA,vec3(q.xz,2.)),az=texture(uTexA,vec3(q.xy,2.));vec4 bx=texture(uTexB,vec3(q.zy,2.)),by=texture(uTexB,vec3(q.xz,2.)),bz=texture(uTexB,vec3(q.xy,2.));A=ax*w.x+ay*w.y+az*w.z;B=bx*w.x+by*w.y+bz*w.z;vec3 nx=vec3(0.,bx.y*2.-1.,bx.x*2.-1.),ny=vec3(by.x*2.-1.,0.,by.y*2.-1.),nz=vec3(bz.x*2.-1.,bz.y*2.-1.,0.);N=normalize(Ng+(nx*w.x+ny*w.y+nz*w.z)*1.2);}
  else{A=texture(uTexA,vec3(vUv,vL));B=texture(uTexB,vec3(vUv,vL));
@@ -90,5 +95,5 @@ void main(){
  c+=${kind === 'hush' ? 'vec3(.45,.3,1.3)' : 'vec3(1.35,.80,.30)'}*S.y*S.y*(${kind === 'solid' ? '.30+.5*A.a*0.' : '1.5'});
  c=air(c,vP);if(!(luma(c)<1e4))c=vec3(0.);o=vec4(min(c,vec3(60.)),0.);}
 `;
-export const DEPTH_FRAG = kind => COMMON + `in vec3 vP; out vec4 o; void main(){${kind === 'echo' ? 'if(sound(vP).x<.5)discard;' : kind === 'hush' ? 'if(max(sound(vP).x,dull(vP).x)>.5)discard;' : ''}o=vec4(1.);}`;
+export const DEPTH_FRAG = kind => COMMON + `in vec3 vP; out vec4 o; void main(){${kind === 'echo' ? 'if(sound(vP).x<.5&&peace(vP)<.5)discard;' : kind === 'hush' ? 'if(max(sound(vP).x,dull(vP).x)>.5&&peace(vP)<.5)discard;' : ''}o=vec4(1.);}`;
 export const DEPTH_VERT = `out vec3 vP; void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
