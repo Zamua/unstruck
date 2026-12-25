@@ -2,7 +2,7 @@
 // The one who made the link decides when both want different things. Whoever is already playing is never thrown out of it by the other coming back.
 // Every game has a save of its own, and both players know it by the same id. It is settled when the two set off (`bind`): the one who made the link says which one it is.
 import * as THREE from 'three'; import { Line, ROOM, Watch, inApp } from './net.js'; import { NAME, other } from './game.js'; import { DUET, LANTERNS, homeOf, nextOf, at, goOn, say, Say, stand, ago } from './lanterns.js'; import { DUO, ID, newId, tidy } from '../saves.js'; import { $, el } from '../ui.js'; import { view } from '../glass.js'; import { CODE, Invite, redeem } from './code.js';
-const VER = 4, copy = async t => { try { await navigator.clipboard.writeText(t); return true; } catch { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { } a.remove(); return ok; } };
+const VER = 5, copy = async t => { try { await navigator.clipboard.writeText(t); return true; } catch { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { } a.remove(); return ok; } };
 const idOf = room => room.replace(/-/g, '').slice(0, 12).toLowerCase(), HANDS = ['walk', 'jump', 'plunge', 'sail', 'knock'], cap = t => t[0].toUpperCase() + t.slice(1);
 const SAY = { loud: 'Drops hard, and makes bells ring.', quiet: 'Lands without a sound, and glides.' };
 export class Pair {
