@@ -1,10 +1,10 @@
-import * as THREE from 'three'; import { U, COMMON, VERT, SURF, DEPTH_VERT, DEPTH_FRAG, fill, hook } from './gl.js'; import { asset } from './assets.js'; import { ZONES, SUNS } from './zones.js';
+import * as THREE from 'three'; import { U, COMMON, VERT, SURF, DEPTH_VERT, DEPTH_FRAG, fill, hook } from './gl.js'; import { grab } from './assets.js'; import { ZONES, SUNS } from './zones.js';
 const G3 = THREE.GLSL3, V3 = THREE.Vector3;
 export const mat = (vs, fs, o = {}) => new THREE.ShaderMaterial({ glslVersion: G3, uniforms: { ...U, ...(o.uniforms || {}) }, vertexShader: fill(vs.includes("uniform float uTime") ? vs : COMMON + vs), fragmentShader: fill(fs), side: o.side ?? THREE.FrontSide, transparent: !!o.transparent, depthWrite: o.depthWrite ?? true, depthTest: o.depthTest ?? true, blending: o.blending ?? THREE.NormalBlending, defines: o.defines || {}, ...(o.extra || {}) });
 // transparent things must keep the sky mask in alpha untouched
 export const blendAdd = { blending: THREE.CustomBlending, extra: { blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }, transparent: true, depthWrite: false };
 export const blendMix = { blending: THREE.CustomBlending, extra: { blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }, transparent: true, depthWrite: false };
-const loadImg = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url); return createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); };
+const loadImg = async n => createImageBitmap(await grab(n), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 const pixels = im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' }); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, im.width, im.height).data; c.width = c.height = 1; im.close && im.close(); return d; };
 
 export class Render {
@@ -17,13 +17,13 @@ export class Render {
   // the layers every place uses
   async load(on) {
     const S = this.q.tex, step = async (p, w) => { const v = await p; on && on(w); return v; };
-    const [a, b, c, n] = await Promise.all([step(loadImg(asset(`tex/a${S}.webp`)), .1), step(loadImg(asset(`tex/b${S}.webp`)), .2), step(loadImg(asset(`tex/c${S}.webp`)), .1), step(loadImg(asset('tex/noise.png')), .05)]);
+    const [a, b, c, n] = await Promise.all([step(loadImg(`tex/a${S}.webp`), .1), step(loadImg(`tex/b${S}.webp`), .2), step(loadImg(`tex/c${S}.webp`), .1), step(loadImg('tex/noise.png'), .05)]);
     const N = 16, A = pixels(a), B = pixels(b), C = pixels(c), W = S * 4, tA = new Uint8Array(S * S * 4 * N), tB = new Uint8Array(S * S * 4 * N); for (let l = 0; l < 13; l++) { const ox = (l % 4) * S, oy = (l >> 2) * S; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const s = ((oy + S - 1 - y) * W + ox + x) * 4, t = ((l * S + y) * S + x) * 4; tA[t] = A[s]; tA[t + 1] = A[s + 1]; tA[t + 2] = A[s + 2]; tA[t + 3] = C[s + 2]; tB[t] = B[s]; tB[t + 1] = B[s + 1]; tB[t + 2] = B[s + 2]; tB[t + 3] = C[s + 1]; } }
     const mk = d => { const t = new THREE.DataArrayTexture(d, S, S, N); t.format = THREE.RGBAFormat; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.anisotropy = this.q.aniso; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; t.needsUpdate = true; this.r.initTexture(t); return t; }; U.uTexA.value = mk(tA); U.uTexB.value = mk(tB);
     const nt = new THREE.DataTexture(new Uint8Array(pixels(n)), 512, 512, THREE.RGBAFormat); nt.wrapS = nt.wrapT = THREE.RepeatWrapping; nt.minFilter = THREE.LinearMipmapLinearFilter; nt.magFilter = THREE.LinearFilter; nt.generateMipmaps = true; nt.needsUpdate = true; U.uNoise.value = nt;
   }
   // a place's own layers, 13 and on: a column for each, with colour, relief and height below each other
-  async slots(p) { return p.slots?.length ? { n: p.slots.length, im: await loadImg(asset(`tex/${p.id}${this.q.tex}.webp`)) } : null; }
+  async slots(p) { return p.slots?.length ? { n: p.slots.length, im: await loadImg(`tex/${p.id}${this.q.tex}.webp`) } : null; }
   putSlots({ n, im }) { const S = this.q.tex, D = pixels(im), W = S * n, gl = this.r.getContext(); for (const T of ['uTexA', 'uTexB']) { const B = T === 'uTexB', d = new Uint8Array(S * S * 4); this.r.state.bindTexture(gl.TEXTURE_2D_ARRAY, this.r.properties.get(U[T].value).__webglTexture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); for (const [q, v] of [[gl.UNPACK_ROW_LENGTH, 0], [gl.UNPACK_IMAGE_HEIGHT, 0], [gl.UNPACK_SKIP_PIXELS, 0], [gl.UNPACK_SKIP_ROWS, 0], [gl.UNPACK_SKIP_IMAGES, 0]]) gl.pixelStorei(q, v);
       for (let l = 0; l < n; l++) { const at = (r, x, y) => ((r * S + S - 1 - y) * W + l * S + x) * 4; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const s = at(B ? 1 : 0, x, y), c = at(2, x, y), t = (y * S + x) * 4; d[t] = D[s]; d[t + 1] = D[s + 1]; d[t + 2] = D[s + 2]; d[t + 3] = D[c + (B ? 1 : 2)]; } gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, 13 + l, S, S, 1, gl.RGBA, gl.UNSIGNED_BYTE, d); } gl.generateMipmap(gl.TEXTURE_2D_ARRAY); this.r.state.unbindTexture(); } }
   // one place at a time: its shaders, its layers, its stone. wipe() gives everything of the last one back to the graphics card

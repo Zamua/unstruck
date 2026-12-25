@@ -23,7 +23,7 @@ To add a place `sand`:
 6. Music: `loop: ['z32', seconds, gain]` in a zone plays `public/snd/z32.mp3`. `node build.mjs` leaves loops of places that are not live out.
 7. Tests without a browser: `World` in `dev/duonode.mjs` loads any baked place. In the browser: `dev/play.mjs <scenario> 640x360 place=sand`, `dev/shot.mjs "place=sand&c=x,y,z&l=x,y,z::out.jpg::960x540"` (own bundle and server: `dev/serve.mjs`). `dev/s/swap.mjs` goes back and forth and watches the graphics memory.
 
-`node build.mjs`: code in `dist/v-<build>/` (a piece per place), heavy files in `dist/a/<hash>.<ext>`, so an unchanged map is not fetched again after an update.
+`node build.mjs`: code in `dist/v-<build>/` (a piece per place), heavy files in `dist/a/<hash>.<ext>`, so an unchanged map is not fetched again after an update. Files up to 1 MiB (sounds, small textures) lie together in packs, listed in `packs.mjs`: hostthis stores small files again with every release. A new small file needs a group there, the build says so. Code asks for files with `grab(name)` or `picture(name)` (`src/assets.js`), never by address. `node dev/packed.mjs` checks the result.
 
 # DUET (the campaign for two, online)
 Clap (bronze, loud: every landing makes sound, plunges) and Hush (blue wool, round bobble hat, silent: glides under a scarf, stills what it touches). Gold stones stand only inside sound, dark ones only outside it, so one's ground is the other's gap. Every puzzle must make sense physically and as sound. No fail for the pair: one falls, only that one goes back; a lantern lights when both stand at it.
