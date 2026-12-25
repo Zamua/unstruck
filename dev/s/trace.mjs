@@ -1,0 +1,2 @@
+import fs from 'fs';
+export default async ({p,ev})=>{ await p.waitForFunction(()=>window.ready2); const names=await ev(()=>window.NAMES||null); for(const t of process.env.T.split(',')){ const r=await ev(t=>{const L=[];const r=act(t,(k,s)=>{ if(k%6===0){const g=__g,c=g.R?.cam||R.cam,h=g.sim.hero;L.push([k/60,...c.position.toArray(),...h.pos.toArray(),h.state==='ground'?1:0,g.reel?1:0,(c.fov)].map(v=>+(+v).toFixed(3)));}});return [r,L];},t); fs.writeFileSync(`/tmp/tr-${process.env.ID}-${t.replace(/\W+/g,'_')}.json`,JSON.stringify(r[1])); console.log(t,r[0],r[1].length);} };

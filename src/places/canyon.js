@@ -5,7 +5,7 @@ export default {
   id: 'canyon', camp: 'solo', rec: 'canyon', name: 'Echo Canyon', live: true, waves: 14, vista: { p: [-12, 3.4, -24], look: [-4, 9, 60], zone: 40 },
   zones: {
     40: DAY, 41: { ...DAY, az: 204, el: 36 },
-    42: { ...DAY, loop: ['z42', 80, .6], az: 300, el: 22, sun: [1.0, .68, .40], sunI: 6.4, zen: [.11, .20, .42], hor: [.84, .60, .46], haze: [.50, .36, .31], hazeSun: [1.4, .82, .44], mistY: -46, exp: 1.26, cloud: .45 },
+    42: { ...DAY, loop: ['z42', 80, .6], az: 300, el: 22, sun: [1.0, .68, .40], sunI: 6.4, zen: [.11, .20, .42], hor: [.84, .60, .46], haze: [.50, .36, .31], hazeSun: [1.4, .82, .44], mistY: -46, exp: 1.46, cloud: .45 },
     43: { ...DAY, loop: ['z42', 80, .6], az: 346, el: 10.5, sun: [1.0, .50, .22], sunI: 6.2, zen: [.12, .13, .30], hor: [1.0, .48, .28], haze: [.48, .27, .25], hazeSun: [1.9, .80, .34], gnd: [.34, .18, .15], mistY: -46, exp: 1.14, cloud: .60, sat: 1.10, bloom: 1.15 },
     44: { ...DAY, loop: ['z44', 80, .6], az: 297, el: 15, sun: [1.0, .40, .18], sunI: 5.4, zen: [.055, .060, .175], hor: [.66, .27, .27], haze: [.22, .135, .20], hazeSun: [1.2, .44, .30], gnd: [.16, .095, .12], mistY: -46, exp: 1.3, cloud: .50, stars: .3, sat: 1.10, bloom: 1.25 },
     45: { ...NIGHT, zen: [.032, .046, .130], hor: [.20, .12, .19], haze: [.07, .058, .105], stars: .7, exp: 1.8 }, 46: NIGHT, 47: { ...NIGHT, loop: null, az: 30, el: 40, exp: 2.1 },

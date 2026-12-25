@@ -16,7 +16,7 @@ export class IceSim extends Sim {
   static Hero = IceHero;
   constructor(meta, buf, save) {
     super(meta, buf, save); this.sheets = this.of('sheet'); this.pend = []; this.waters = this.of('water');
-    for (const s of this.sheets) { const m = s.m = new Mover(s.id, slab(s.poly, s.th), 0); m.sheet = s; m.set(...s.p).snap(); s.on = true; s.crack = 0; s.t = 0; s.sung = -99; s.c = s.c ? new V3(...s.c) : s.pos.clone(); s.pitch = 440 * 2 ** (((s.pitch || 57) - 69) / 12); this.ph.movers.push(m); }
+    for (const s of this.sheets) { const m = s.m = new Mover(s.id, slab(s.poly, s.th), 0); m.sheet = s; m.opaque = true; m.set(...s.p).snap(); s.on = true; s.crack = 0; s.t = 0; s.sung = -99; s.c = s.c ? new V3(...s.c) : s.pos.clone(); s.pitch = 440 * 2 ** (((s.pitch || 57) - 69) / 12); this.ph.movers.push(m); }
     for (const s of this.sheets) s.links = (s.links || []).map(id => this.byId[id]); for (const s of this.sheets) for (const q of s.links) if (!q.links.includes(s)) q.links.push(s);
     this.hero.hit = (s, imp, p) => this.hit(s, imp, p); this.toStart();
   }

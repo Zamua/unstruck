@@ -46,7 +46,7 @@ export class Kit {
         const q = V(Math.max(-H[0] + b, Math.min(H[0] - b, p.x)), Math.max(-H[1] + b, Math.min(H[1] - b, p.y)), Math.max(-H[2] + b, Math.min(H[2] - b, p.z))), n = p.clone().sub(q).normalize(); let pos = q.clone().addScaledVector(n, b);
         const uv = [(ou + p.getComponent(ua)) / (T[0] * us) - iu, (ov + p.getComponent(va)) / (T[1] * us) - iv];
         if (warp) { const e0 = .02, c = wf(pos), t1 = V(0, 0, 0), t2 = V(0, 0, 0); const ta = Math.abs(n.y) < .9 ? V(0, 1, 0) : V(1, 0, 0), t = ta.clone().cross(n).normalize(), bt = n.clone().cross(t); t1.copy(wf(pos.clone().addScaledVector(t, e0))).sub(c); t2.copy(wf(pos.clone().addScaledVector(bt, e0))).sub(c); n.copy(t1.cross(t2)).normalize(); pos = c; }
-        if (amp) { const wp = pos.clone().applyMatrix4(M), edge = Math.max(0, (Math.abs(p.x) > H[0] - b * 1.01) + (Math.abs(p.y) > H[1] - b * 1.01) + (Math.abs(p.z) > H[2] - b * 1.01) - 1); const d = fbm(wp.x * .9, wp.y * .9, wp.z * .9, 3) * amp - Math.min(b * .75, edge * Math.max(0, noise(wp.x * 2.3 + 9, wp.y * 2.3, wp.z * 2.3)) * amp * 3.2); pos.addScaledVector(n, d); }
+        if (amp) { const wp = pos.clone().applyMatrix4(M), edge = Math.max(0, (Math.abs(p.x) > H[0] - b * 1.01) + (Math.abs(p.y) > H[1] - b * 1.01) + (Math.abs(p.z) > H[2] - b * 1.01) - 1); const d = fbm(wp.x * .9, wp.y * .9, wp.z * .9, 3) * amp - Math.min(b * .75, edge * Math.max(0, noise(wp.x * 2.3 + 9, wp.y * 2.3, wp.z * 2.3)) * amp * 3.2); pos.addScaledVector(n, o.flat ? d * (1 - o.flat * Math.min(1, Math.max(0, n.y) * 1.3)) : d); } // flat: a top one stands on lies where the feet are
         return { p: pos, n, uv };
       }, layer, { kind, tint, flip: s * ucross < 0 });
     });
