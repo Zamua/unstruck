@@ -23,7 +23,8 @@ export default function (k) {
   echo(k, 53.2, -5.5, 32, 2.3, 2.5); echo(k, 56.2, -5, 34.2, 2.2, 2.2); hush(k, 58.2, -4.3, 38.4, 3, .8, 2.6); hangBell(k, 56.6, -.4, 37.2, 7.5, 'a7', [53.4, 37.2], { T: 13, s: .7 }); k.box(53, 1.2, 37.2, 1.1, 100, 1.1, { m: 0, sub: 4 });
   // P5: a stair of silence, a lid of silence, and the longest fall yet
   const cx = 60, cz = 45, r = 5; for (let i = 0; i < 9; i++) { const a = PI + (i + .9) * .62; hush(k, cx + r * Math.sin(a), -2.6 + i * 1.72, cz + r * Math.cos(a), 2.3, .7, 2.3, { yaw: a }); } hush(k, cx, 12.6, cz, 5.6, .8, 5.6);
-  k.cyl(cx - 4.3, 12.8, cz + .6, 1.25, 150, { m: [0, 1], seg: 20, vsub: 6 }); k.cyl(cx - 4.3, 12.75, cz + .6, 1.55, .5, { m: 1, seg: 24, b: .12 }); floorBell(k, cx - 4.3, 12.82, cz + .6, .75, 'b17', { k: .8, block: false });
+  k.cyl(cx - 4.3, 12.8, cz + .6, 1.25, 2.2, { m: [0, 1], seg: 20 }); // on an arm from a pier outside, so that no step of the stair is stuck in it
+  k.box(cx - 6.4, 11.5, cz + .6, 5.6, 1.1, 1.7, { m: 1, b: .12, sub: 2, n: .05 }); k.box(cx - 7.4, 10.5, cz + .6, 2.4, .9, 1.4, { m: 1, b: .2, sub: 2, n: .05 }); k.box(cx - 9, 12.4, cz + .6, 2.4, 100, 2.4, { m: 0, sub: 4, n: .05 }); k.box(cx - 9, -87.6, cz + .6, 2.4, 50, 2.4, { m: 0, sub: 4 }); k.box(cx - 9, 12.8, cz + .6, 2.9, .5, 2.9, { m: 1, b: .12 }); k.cyl(cx - 4.3, 12.75, cz + .6, 1.55, .5, { m: 1, seg: 24, b: .12 }); floorBell(k, cx - 4.3, 12.82, cz + .6, .75, 'b17', { k: .8, block: false });
   court(k, cx, -13, cz, 'm4', 14, { d: 110, cols: [[2.7, 1], [1.9, .6], [4.9, 1], [5.7, .5]] });
   for (const [x, y, z] of [[54.4, -11.2, 38.6], [52.4, -9.4, 36], [50.4, -7.7, 33.8]]) { k.box(x, y, z, 2.3, 1, 2.3, { m: [1, 3] }); k.box(x, y - .8, z, 1.5, 90, 1.5, { m: 0, sub: 5 }); }
   k.ent({ t: 'dock', id: 'd3a', p: [80.63, -13.05, 70.39], y: -0.15 });

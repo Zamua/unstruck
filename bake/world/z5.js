@@ -8,7 +8,7 @@ export default function (k) {
   // the great broken arch that carries this gallery
   for (const z of [15, 24]) k.arch(0, -61, z, 108, 5, 7, { n: 33, from: 0, to: z === 15 ? 33 : 33 });
   // P1: borrow height from the drum for a small bell
-  drum(k, -45, .95, 25, 1.6, 'd8', { cap: 14, stand: false }); k.cyl(-45, .02, 25, 1.45, .3, { m: 1, seg: 28 }); floorBell(k, -45.4, .02, 19, .95, 'b18', { k: .6 });
+  drum(k, -45, .95, 25, 1.6, 'd8', { cap: 14, stand: false, h: .92 }); k.cyl(-45, .02, 25, 1.45, .3, { m: 1, seg: 28 }); floorBell(k, -45.4, .02, 19, .95, 'b18', { k: .6 });
   echo(k, -39.6, .5, 19.4, 2.6, 2.8); echo(k, -35.6, 1.1, 20, 2.6, 2.8); echo(k, -31.6, 1.7, 19.4, 2.6, 2.8); k.as('echo', () => drum(k, -26.6, 1.3, 20, 1.8, 'd9', { cap: 12 }));
   k.plat(-19.6, 9.8, 20, 5.6, 6, { d: 30 }); k.grass(-19.6, 9.82, 20, 4, 4, 9, { fl: .15 }); lantern(k, -20.8, 9.8, 21.4, 'c18', PI / 2);
   // P2: the bell's old chain, still swinging
@@ -19,7 +19,7 @@ export default function (k) {
   floorBell(k, 16.8, 11.22, 20.4, 1.6, 'b19'); echo(k, 23, 12.2, 20.4, 2.6, 2.8); echo(k, 27, 13.6, 20, 2.6, 2.8); hush(k, 31.2, 14.8, 20.4, 2.8, .8, 3); hush(k, 35, 16, 19.6, 2.6, .8, 3);
   k.plat(45.4, 17, 18, 13, 15, { d: 38 }); k.grass(43, 17.02, 14, 7, 6, 11, { fl: .2 }); lantern(k, 41.2, 17, 14, 'c20', PI / 2); mural(k, 51, 17, 13, -PI * .3, 5);
   // the last voice
-  floorBell(k, 45.6, 17.02, 20, 3, 'm5', { master: 1, need: 12 }); drum(k, 50, 17.95, 24, 1.5, 'd10', { cap: 14, stand: false }); k.cyl(50, 17.02, 24, 1.35, .3, { m: 1, seg: 28 });
+  floorBell(k, 45.6, 17.02, 20, 3, 'm5', { master: 1, need: 12 }); drum(k, 50, 17.95, 24, 1.5, 'd10', { cap: 14, stand: false, h: .92 }); k.cyl(50, 17.02, 24, 1.35, .3, { m: 1, seg: 28 });
   // the way up, once it is sung awake
   const A = STAIR; let L = [0]; const cr = (i, t) => { const g = n => A[Math.max(0, Math.min(A.length - 1, n))], a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2), q = e => .5 * (2 * b[e] + (c[e] - a[e]) * t + (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * t * t + (3 * b[e] - a[e] - 3 * c[e] + d[e]) * t * t * t); return new Vector3(q('x'), q('y'), q('z')); };
   const pts = []; for (let i = 0; i < A.length - 1; i++) for (let j = 0; j < 40; j++) pts.push(cr(i, j / 40)); pts.push(A[A.length - 1]);
