@@ -8,7 +8,7 @@ export function build(k) {
   const at = (f, r = 15) => [r * cos(f * D), r * sin(f * D)], HB = [18.9, 22.8, -12.4], aB = atan2(HB[2], HB[0]), B = [24.6, 21, -9]; ear('A', 0, Y, 0, 112 * D, aB, 26);
   way(k, at(96, 7.2), at(96, 16.4), Y, 2.6); [[80.4, 20.1], [65.3, 20.3], [50.2, 20.5]].forEach(([f, y]) => gold(at(f)[0], y, at(f)[1], 2.8, -f * D)); stump(k, at(35)[0], 20.7, at(35)[1], 1.75); [[19.6, 20.8], [4.8, 20.9], [-10, 21]].forEach(([f, y]) => gold(at(f)[0], y, at(f)[1], 2.8, -f * D));
   // B hears A, and lights her way over
-  terrace(k, 23.5, 21, -9, 7.4, { stem: 4.4 }); const HC = [64.4, 19.4, 3.6], aC = atan2(HC[2] - B[2], HC[0] - B[0]); ear('B', ...B, 70 * D, aC, 42, { horn: 'HB', wide: .21 }); const e1 = horn(k, 'HB', 'A', ...HB, aB + PI, 21); pipe(k, [[e1.x, 21.12, e1.z], [23.2, 21.12, -10.4], [24.2, 21.12, -9.4]], .13, { n: 16, rings: [.4] });
+  terrace(k, 23.5, 21, -9, 7.4, { stem: 4.4 }); const HC = [60.9, 19.4, 2.5], aC = atan2(HC[2] - B[2], HC[0] - B[0]); ear('B', ...B, 70 * D, aC, 42, { horn: 'HB', wide: .21 }); const e1 = horn(k, 'HB', 'A', ...HB, aB + PI, 21); pipe(k, [[e1.x, 21.12, e1.z], [23.2, 21.12, -10.4], [24.2, 21.12, -9.4]], .13, { n: 16, rings: [.4] });
   [[3.6, 20.5, -15.8, 4.4, .45], [11.9, 20.6, -20.5, 4.4, .35], [20.9, 20.7, -22.9, 4.4, .1]].forEach(q => gold(...q));
   // both of them send it on: over the gold bridge into the horn of the far ear
   [[9.7, 21], [14.3, 20.7], [18.9, 20.3], [23.5, 19.9]].forEach(([d, y]) => gold(B[0] + cos(aC) * d, y, B[2] + sin(aC) * d, 2.9, -aC));

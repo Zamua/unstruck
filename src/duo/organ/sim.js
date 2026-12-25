@@ -9,8 +9,8 @@ export class Organ extends DuoSim {
   get FLAGS() { return ['bare', 'tutti', 'end']; }
   build() { const V = a => v(...a);
     // chest: v seconds of wind, cap at most. The stone on its lid stands as high as it is full
-    this.chests = this.of('chest'); for (const c of this.chests) { c.v = 0; c.m = this.add(boxMover('c:' + c.id, c.s[0], .7, c.s[1], 0)); }
-    this.treads = this.of('tread'); for (const b of this.treads) { b.m = this.add(boxMover('b:' + b.id, b.s, .3, b.s, 0)); b.chest = this.byId[b.c]; b.k = 0; }
+    this.chests = this.of('chest'); for (const c of this.chests) { c.v = 0; c.m = this.add(boxMover('c:' + c.id, c.s[0], c.h1, c.s[1], 0)); c.m.opaque = true; } // the folds under the lid are as solid as the lid
+    this.treads = this.of('tread'); for (const b of this.treads) { b.m = this.add(boxMover('b:' + b.id, b.s, b.h, b.s, 0)); b.chest = this.byId[b.c]; b.k = 0; }
     this.keys = this.of('key'); for (const q of this.keys) { this.pad(q, q.sx, q.sz, { dip: q.dip ?? .26, h: q.h ?? .5 }); q.pipes = q.o.map(id => this.byId[id]); }
     this.horns = this.of('horn'); this.flutes = this.of('flute'); this.pipes = [...this.horns, ...this.flutes];
     for (const h of this.pipes) { h.chest = this.byId[h.c]; h.tone = this.tone(h.id, h.pos.clone(), h.R); h.open = false; h.shut = 0; if (h.t === 'horn') h.draft = this.draft(h.pos, h.r, h.h, { up: 7.5 }); else h.lid = V(h.top); }
