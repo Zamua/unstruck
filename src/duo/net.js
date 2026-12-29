@@ -1,7 +1,7 @@
 // The line between two players: a room on the game's own server to find each other, a direct connection when both networks allow it, and the room's relay when they don't.
 // Sure messages arrive once and in order whatever happens to the line in between; the rest is the newest state, and old news is dropped.
 const TAG = 'unstruck', KEY = 'unstruck.duet', now = () => performance.now(), rnd = () => Math.random().toString(36).slice(2, 10); export const ROOM = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
-const inApp = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+const inApp = () => !(document.fullscreenElement || document.webkitFullscreenElement) && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true);
 const jget = (s, k) => { try { return JSON.parse(s.getItem(k)); } catch { return null; } }, jput = (s, k, v) => { try { v === null ? s.removeItem(k) : s.setItem(k, JSON.stringify(v)); } catch { } };
 export class Line {
   // info(): what the other should know about me right now. Events: onmeet(info), oninfo(info), onmsg(message), ongone(), onstate()
