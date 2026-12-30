@@ -9,7 +9,7 @@
 html,body{background:#0a0d12;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;position:fixed;inset:0;width:100%;font-family:M,Georgia,serif;color:#f3e7cf}
 @media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}body{position:relative;inset:auto}}
 #full{position:absolute;left:0;top:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}
-canvas#c{position:fixed;left:0;top:0;display:block;width:100vw;height:100vh;height:100lvh;touch-action:none;outline:none}
+canvas#c{position:fixed;left:0;top:0;display:block;width:100vw;height:100vh;height:100lvh;height:var(--h,100lvh);touch-action:none;outline:none}
 :root{--t:max(env(safe-area-inset-top),14px);--r:max(env(safe-area-inset-right),18px);--x:0px;--b0:max(env(safe-area-inset-bottom),16px);--b:var(--b0);--l:max(env(safe-area-inset-left),18px);--g:#f0b75c}
 .ov{position:fixed;inset:0;bottom:auto;height:calc(100% + var(--x));--b:calc(var(--b0) + var(--x));pointer-events:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
